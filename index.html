@@ -1,0 +1,2432 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;800&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASCII-глаз</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#050505}
+  canvas{display:block;width:100vw;height:100vh;height:100dvh;cursor:none;touch-action:none}
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.28) 2px 3px),
+    radial-gradient(circle,transparent 45%,rgba(5,5,5,.9) 100%)}
+  .file,dialog,dialog button,input,select,textarea,summary{font:13px Consolas,Menlo,monospace;color:#ffb08a;background:#140604;border:1px solid #7a2a1a;cursor:pointer}
+  .file{position:fixed;z-index:2;padding:8px 10px;background:rgba(20,6,4,.85);font-size:12px}
+  .file:hover,.file:focus-visible{background:#47130b;box-shadow:0 0 16px #c0391f}
+  .tl{top:12px;left:12px}.tr{top:12px;right:12px}.bl{bottom:12px;left:12px}.br{bottom:12px;right:12px}
+  dialog{width:min(720px,92vw);max-height:84vh;padding:0;cursor:auto;box-shadow:0 0 40px #7a2a1a}
+  dialog::backdrop{background:rgba(0,0,0,.7)}
+  header{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:#2a0b06}
+  dialog div{padding:4px 18px 18px;line-height:1.55}dialog p{white-space:pre-line}
+  input,select,textarea{width:100%;box-sizing:border-box;margin:6px 0;padding:6px}img{max-width:100%}summary{padding:8px;margin-bottom:8px}
+  @media(max-width:600px){.file{font-size:9px;padding:5px;max-width:30vw;overflow-wrap:anywhere}}
+  dialog.crt{width:96vw;max-width:96vw;height:90vh;max-height:90vh;background:radial-gradient(ellipse,#2a0602,#070000 75%);border-color:#4a0d05}
+  dialog.crt::after{content:"";position:fixed;inset:5vh 2vw;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.5) 2px 4px)}
+  .term{margin:12px 0;white-space:pre-wrap;font:bold 15px/1.6 "Courier New",monospace;color:#ffb27a;
+    text-shadow:-2px 0 1px #ff1500,2px 0 1px #ff7a00,0 0 8px #ff2a00,0 0 18px #b01000;animation:flick .17s steps(2) infinite}
+  @keyframes flick{50%{opacity:.84;transform:translateX(1px)}}
+  @media(prefers-reduced-motion:reduce){.term{animation:none}}
+  /* кнопки и окна */
+  .file,dialog button,summary,#scene button{border-radius:10px;border:1px solid #b5482c;background:linear-gradient(160deg,#35100a,#0d0302);
+    color:#ffc4a3;box-shadow:inset 0 1px 0 #ff9c6a33,0 4px 14px #0009;transition:transform .15s,box-shadow .15s;cursor:pointer}
+  .file:hover,dialog button:hover,#scene button:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 #ff9c6a55,0 0 18px #e0492a99}
+  .file{padding:12px 16px;letter-spacing:1px}
+  dialog{border-radius:16px;border-color:#b5482c;background:linear-gradient(170deg,#1c0805,#0a0202);box-shadow:0 0 0 4px #2a0b06,0 0 50px #c0391f66}
+  header{background:linear-gradient(90deg,#4a150b,#1c0805);letter-spacing:2px;border-bottom:1px solid #b5482c}
+  dialog h3{color:#ff7a50;border-left:3px solid #ff5a30;padding-left:10px;letter-spacing:1px}
+  input,select,textarea{border-radius:8px}
+  /* катсцена */
+  body.intro .file{visibility:hidden}
+  #scene{position:fixed;inset:0;z-index:10;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:18px;padding:16px;font:clamp(20px,3.4vw,36px) Consolas,Menlo,monospace;color:#ffd23f;text-align:center;text-shadow:0 0 14px #ffae00aa;overflow:auto}
+  #scene.see{background:transparent;justify-content:flex-end;padding-bottom:9vh}
+  #scene.red{color:#ff3326;text-shadow:0 0 16px #ff1a00}
+  #ask{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(640px,100%)}
+  #ask[hidden]{display:none}
+  #name{width:min(380px,100%);box-sizing:border-box;padding:14px;text-align:center;font:24px Consolas,monospace;color:#ffe58a;
+    background:#120c00;border:2px solid #ffd23f;border-radius:14px;box-shadow:0 0 24px #ffae0055;outline:none}
+  #keys{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+  #scene #keys button,#scene #skip{font:18px Consolas,monospace;min-width:40px;padding:10px;color:#ffe08a;border-color:#a67c00;
+    background:linear-gradient(160deg,#2b2000,#0c0900)}
+  #scene #skip{position:fixed;right:12px;bottom:12px;font-size:12px;opacity:.6}
+  body.glitch #eye,body.glitch #scene{animation:glitch .9s steps(9) both}
+  @keyframes glitch{0%,100%{transform:none;filter:none}15%{transform:translateX(-22px) skewX(9deg);filter:hue-rotate(90deg)}
+    30%{transform:translate(16px,-6px) scaleY(1.04);clip-path:inset(12% 0 38% 0)}45%{transform:skewX(-14deg);filter:contrast(2.2) saturate(3)}
+    60%{transform:translateX(30px);clip-path:inset(55% 0 8% 0);filter:hue-rotate(-120deg)}75%{transform:scale(1.08);filter:brightness(1.7)}}
+  @media(prefers-reduced-motion:reduce){body.glitch #eye,body.glitch #scene{animation:none}}
+  /* HUD-оформление */
+  :root{--f:"Exo 2","Segoe UI",sans-serif}
+  .file,dialog button,summary,#scene button,#scene #keys button,#scene #skip{font-family:var(--f);border:1px solid #ffffff1f;border-radius:4px;
+    background:linear-gradient(135deg,#ff5a3022,#ffffff08 40%,#00000066);backdrop-filter:blur(8px);color:#ffe3d3}
+  .file{width:190px;text-align:left;padding:14px 18px;border-left:3px solid #ff5a30}
+  .file b{display:block;font-size:15px;font-weight:800;letter-spacing:2px}.file small{font-size:11px;color:#ff9a76}
+  .file::before,.file::after,#line::before,#line::after{content:"";position:absolute;width:12px;height:12px;border:2px solid currentColor}
+  .file::before,#line::before{top:-5px;right:-5px;border-width:2px 2px 0 0}.file::after,#line::after{bottom:-5px;left:-5px;border-width:0 0 2px 2px}
+  dialog{font-family:var(--f);border-radius:6px;border:1px solid #ff5a3066;background:radial-gradient(circle at 50% 0,#2b0d07,#090303 60%)}
+  dialog div{font:15px/1.7 var(--f);color:#f3d9cd;padding:14px 22px 24px}
+  header{font:800 16px var(--f);padding:14px 22px;z-index:1;background:#1d0905}
+  dialog h3{border:0;padding:0;font-size:13px;letter-spacing:4px;text-transform:uppercase;display:flex;align-items:center;gap:12px}
+  dialog h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#ff5a30,transparent)}
+  dialog p{padding:14px 18px;margin:10px 0;background:#ffffff09;border:1px solid #ffffff12;border-left:3px solid #ff5a3099;border-radius:4px}
+  dialog input,dialog select,dialog textarea{background:#00000080;border:1px solid #ff5a3055;color:#ffe3d3;padding:10px}
+  #line{position:relative;font-family:var(--f);width:min(720px,88vw);min-height:1.5em;padding:26px 30px;box-sizing:border-box;
+    background:linear-gradient(135deg,#ffd23f14,#000000cc);border:1px solid #ffd23f55;border-radius:4px;box-shadow:0 0 40px #ffae0022}
+  #line:empty{visibility:hidden}
+  #scene.red #line{border-color:#ff332688;background:linear-gradient(135deg,#ff33261f,#000000cc)}
+  #scene #keys button{min-width:46px;padding:12px;font-weight:600;color:#ffe58a;border-color:#ffd23f44;border-bottom:3px solid #b88f10;
+    background:linear-gradient(#ffd23f1c,#00000088)}
+  #scene #keys button:active{transform:translateY(2px);border-bottom-width:1px}
+  #name{font-family:var(--f);border-radius:4px}
+  #broken{position:fixed;inset:0;width:100%;height:100%;z-index:20}
+  body.glitch #eye,body.glitch #scene{animation-duration:.45s;animation-iteration-count:infinite}
+  @media(max-width:600px){.file{width:44vw;padding:9px}.file b{font-size:11px}}
+</style>
+</head>
+<body class="intro">
+<div id="scene"><div id="line" aria-live="polite"></div>
+<div id="ask" hidden><input id="name" maxlength="16" autocomplete="off" aria-label="Ваше имя"><div id="keys"></div></div>
+<button id="skip">Пропустить ›</button></div>
+<canvas id="eye" aria-label="Живой глаз из текстовых символов"></canvas>
+<script>
+"use strict";
+const cv = document.getElementById("eye"), ctx = cv.getContext("2d");
+
+/* ---------- сетка и кеш глифов ---------- */
+let W, H, dpr, S, cw, ch, cols, rows, ox, oy, gch, gcol;
+const sprites = new Map();               // символ+цвет -> готовая картинка
+
+function resize() {
+  dpr = 1;
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  S = Math.min(W / 2.5, H / 2);          // пикселей на единицу «пространства глаза»
+  cw = Math.max(5, S * 2.5 / 130); ch = cw * 1.5;
+  cols = Math.ceil(W / cw) + 1; rows = Math.ceil(H / ch) + 1;
+  ox = 0; oy = 0;
+  glow.width = Math.ceil(W / 7); glow.height = Math.ceil(H / 7);
+  gch = new Array(cols * rows); gcol = new Int32Array(cols * rows);
+  sprites.clear();
+}
+
+function sprite(c, col) {
+  const key = c + col;
+  let s = sprites.get(key);
+  if (!s) {
+    s = document.createElement("canvas");
+    s.width = Math.ceil(cw * 1.4 * dpr); s.height = Math.ceil(ch * 1.2 * dpr);
+    const g = s.getContext("2d");
+    g.scale(dpr, dpr);
+    g.font = `bold ${ch * 1.08}px Consolas, Menlo, "DejaVu Sans Mono", monospace`;
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillStyle = `rgb(${col >> 16},${col >> 8 & 255},${col & 255})`;
+    g.fillText(c, cw * .7, ch * .6);
+    sprites.set(key, s);
+  }
+  return s;
+}
+
+/* ---------- темы и эффекты ---------- */
+const glow = document.createElement("canvas"), gg = glow.getContext("2d");
+const themes = [   // цвета радужки: центр, край, звёзды; оттенки ореола и кожи
+  {in:[255,190,45], out:[175,95,20], star:[255,235,110], halo:[120,70,35], skin:[1.2,.9,.75]},
+  {in:[235,45,45],  out:[55,175,195], star:[190,245,255], halo:[175,22,30], skin:[1.35,.55,.55]}
+];
+let theme = 0;
+const swap = () => theme = 1 - theme;
+addEventListener("keydown", e => { if (e.code === "KeyC" && !e.ctrlKey && !e.metaKey && e.target === document.body) swap(); });
+addEventListener("dblclick", e => { if (e.target === cv) swap(); });
+
+// «поток мыслей» по углам: печатается посимвольно
+const SET = ")(/-,:?!@#°*+=";
+const stream = Array.from({length: 7}, (_, i) =>
+  Array.from({length: 34}, (_, k) => hash(i, k) < .22 ? " " : SET[hash(k, i + 9) * SET.length | 0]).join(""));
+
+function effects(t) {
+  const T = themes[theme];
+  if (!calm && t % 5300 < 130) for (let k = 0; k < 5; k++) {   // короткий глитч
+    const y = hash(k, t / 60 | 0) * cv.height | 0, h = 3 + hash(k, 2) * 14 * dpr | 0;
+    ctx.drawImage(cv, 0, y, cv.width, h, (hash(k, t / 45 | 0) - .5) * 36 * dpr, y, cv.width, h);
+  }
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const hx = W / 2 + gaze.x * S, hy = H / 2 + (gaze.y - .03) * S;
+  const aura = ctx.createRadialGradient(hx, hy, S * .08, hx, hy, S * .55);
+  aura.addColorStop(0, `rgba(${T.in},${.16 * open})`); aura.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.globalCompositeOperation = "lighter";
+  ctx.fillStyle = aura; ctx.fillRect(hx - S * .55, hy - S * .55, S * 1.1, S * 1.1);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  mouse.trail.forEach((p, i) => {
+    const life = 1 - (t - p.t) / 700;
+    if (life <= 0) return;
+    ctx.font = `bold ${8 + 10 * life}px monospace`;
+    ctx.fillStyle = `rgba(${T.star},${life * .8})`;
+    ctx.fillText("*+°=-"[i % 5], p.x + Math.sin(i * 7) * 14 * (1 - life), p.y + (1 - life) * 22);
+  });
+  if (mouse.last) {
+    ctx.font = "bold 22px monospace"; ctx.fillStyle = `rgb(${T.star})`;
+    ctx.fillText("*", mouse.px, mouse.py);
+  }
+  ctx.globalCompositeOperation = "source-over";
+  ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+  ctx.font = "11px Consolas, Menlo, monospace";
+  ctx.fillStyle = `rgba(${T.halo.map(v => v + 60)},.6)`;
+  if (false) stream.forEach((line, i) => {
+    const n = Math.max(0, (t / 55 - i * 34) % 420 | 0);
+    ctx.fillText(line.slice(0, n), i < 4 ? 24 : W - 240, i < 4 ? 30 + i * 15 : H - 130 + i * 15);
+  });
+}
+
+/* ---------- утилиты ---------- */
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const rnd = (a, b) => a + Math.random() * (b - a);
+// цвет квантуется, чтобы кеш оставался маленьким
+const rgb = (r, g, b) => (clamp(r,0,255) & 240) << 16 | (clamp(g,0,255) & 240) << 8 | (clamp(b,0,255) & 240);
+function hash(x, y) { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }
+function noise(x, y) {
+  const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j;
+  return lerp(lerp(hash(i,j), hash(i+1,j), u), lerp(hash(i,j+1), hash(i+1,j+1), u), v);
+}
+const pick = (set, t) => set[Math.min(set.length - 1, Math.floor(clamp(t) * set.length))];
+
+function put(x, y, c, col) {             // поставить символ по координатам глаза
+  const i = Math.floor((W / 2 + x * S - ox) / cw), j = Math.floor((H / 2 + y * S - oy) / ch);
+  if (i >= 0 && j >= 0 && i < cols && j < rows) { gch[j * cols + i] = c; gcol[j * cols + i] = col; }
+}
+
+/* ---------- анатомия ---------- */
+const arch = x => Math.max(0, 1 - x * x);
+const meetY = x => .2 * arch(x) + .03 * x * -1;
+const upperY = (x, o) => lerp(meetY(x), -.5 * Math.pow(arch(x), .8) - .06 * x + gaze.y * .45 * arch(x), o);
+const lowerY = (x, o) => lerp(meetY(x), .39 * Math.pow(arch(x), .95) - .05 * x + gaze.y * .2 * arch(x), o);
+
+// сосуды: случайные извилистые ветви от уголков к радужке
+const veins = [];
+function branch(x, y, dir, len, depth) {
+  const pts = [];
+  let a = rnd(-.4, .4);
+  for (let i = 0; i < len; i++) {
+    a = a * .85 + rnd(-.45, .45);
+    x += dir * Math.cos(a) * .014; y += Math.sin(a) * .014;
+    pts.push([x, y, 1 - i / len]);
+    if (depth && Math.random() < .09) branch(x, y, dir, len * .45 | 0, depth - 1);
+  }
+  veins.push(pts);
+}
+for (const d of [-1, 1]) for (let k = 0; k < 6; k++)
+  branch(-d * rnd(.8, .96), rnd(-.06, .12), d, rnd(18, 38) | 0, 1);
+
+const makeLashes = (n, min, max) => Array.from({length: n}, (_, i) => ({
+  x: -.94 + 1.88 * (i + rnd(.1, .9)) / n, len: rnd(min, max), bend: rnd(-.12, .12)
+}));
+const topLashes = makeLashes(52, .13, .29), lowLashes = makeLashes(46, .05, .14), midLashes = makeLashes(40, .08, .2);
+
+function lashes(list, o, upper) {
+  for (const l of list) {
+    const y0 = upper ? upperY(l.x, o) : lowerY(l.x, o);
+    const len = l.len * (.55 + .45 * arch(l.x));
+    const dx = (l.x * .8 + l.bend) * len;
+    const dy = upper ? lerp(.55, -1, o) * len : len;
+    const n = Math.ceil(len * S / cw * 1.3);
+    let px = l.x, py = y0;
+    for (let k = 0; k <= n; k++) {
+      const t = k / n;                   // квадратичная кривая Безье
+      const x = l.x + dx * t * t + dx * .15 * t;
+      const y = y0 + 2 * (1 - t) * t * dy * .35 + t * t * dy;
+      const sx = x - px, sy = y - py; px = x; py = y;
+      const c = t < .25 ? "@" : t < .5 ? "#" : Math.abs(sy) < Math.abs(sx) * .5 ? "-" :
+                sx * sy < 0 ? "/" : sx > 0 ? ")" : "(";
+      const v = upper ? 75 + 75 * t : 70 + 40 * t;
+      put(x, y, c, rgb(v, v * .9, v * .86));
+    }
+  }
+}
+
+/* ---------- живое состояние ---------- */
+const mouse = {x: 0, y: 0, speed: 0, last: 0, px: 0, py: 0, trail: []};
+const gaze = {x: 0, y: 0}, saccade = {x: 0, y: 0, next: 0};
+let pupil = .15, open = 1, blinkStart = -1e4, nextBlink = 2500;
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+addEventListener("pointermove", e => {
+  const x = (e.clientX - W / 2) / (W / 2), y = (e.clientY - H / 2) / (H / 2);
+  mouse.speed = Math.min(1, mouse.speed + Math.hypot(x - mouse.x, y - mouse.y) * .8);
+  mouse.x = x; mouse.y = y; mouse.px = e.clientX; mouse.py = e.clientY;
+  mouse.trail.push({x: e.clientX, y: e.clientY, t: performance.now()});
+  if (mouse.trail.length > 24) mouse.trail.shift(); mouse.last = performance.now();
+});
+const blink = () => {
+  const now = performance.now();
+  if (now - blinkStart > 300) { blinkStart = now; nextBlink = now + rnd(3000, 7000); }
+};
+addEventListener("pointerdown", e => { if (e.target === cv) blink(); });
+addEventListener("resize", resize);
+
+let wake = Infinity;                 // катсцена: когда открывать глаз
+function update(t, dt) {
+  if (t > nextBlink) blink();
+  const b = t - blinkStart;              // 90 мс закрытие, 40 пауза, 170 открытие
+  open = b < 90 ? 1 - (b / 90) ** 2 : b < 130 ? 0 : b < 300 ? 1 - (1 - (b - 130) / 170) ** 3 : 1;
+
+  if (wake !== null) open = clamp((t - wake) / 1800);
+
+  if (t > saccade.next) {                // микросаккады
+    saccade.x = rnd(-.018, .018); saccade.y = rnd(-.01, .01);
+    saccade.next = t + rnd(150, 900);
+  }
+  const idle = !mouse.last;           // бродит, только пока курсора не было    // без мыши взгляд сам бродит
+  const mx = (mouse.px - W / 2) / S, my = (mouse.py - H / 2) / S + .03;
+  const lim = Math.max(1, Math.hypot(mx / .46, my / .17));
+  const tx = idle ? Math.sin(t / 2300) * .08 : mx / lim;
+  const ty = idle ? Math.sin(t / 3100) * .03 : my / lim;
+  const k = 1 - Math.exp(-dt * 24);
+  gaze.x += (tx + (calm ? 0 : saccade.x * .5) - gaze.x) * k;
+  gaze.y += (ty + (calm ? 0 : saccade.y * .5) - gaze.y) * k;
+
+  mouse.speed *= Math.exp(-dt * 2.5);
+  const target = .14 + .018 * Math.sin(t / 800) + .01 * Math.sin(t / 317) + mouse.speed * .08;
+  pupil += (target - pupil) * (1 - Math.exp(-dt * 5));
+}
+
+/* ---------- кадр ---------- */
+function render(t) {
+  gch.fill(null);
+  const phase = (t % 920) / 920;         // двойной удар сердца, ~65 в минуту
+  const beat = Math.exp(-((phase - .1) ** 2) * 600) + .6 * Math.exp(-((phase - .3) ** 2) * 600);
+  const tremor = calm ? 0 : .0022;
+  const ix = gaze.x + Math.sin(t / 23) * tremor, iy = gaze.y - .03 + Math.cos(t / 31) * tremor;
+  const R = .39;
+
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const x = (ox + (i + .5) * cw - W / 2) / S, y = (oy + (j + .5) * ch - H / 2) / S;
+    const n = hash(i, j), inX = Math.abs(x) < 1;
+    const yu = upperY(x, open), yl = lowerY(x, open);
+    let c = null, col = 0;
+
+    if (inX && y > yu && y < yl) {
+      const dx = (x - ix) * (1 + Math.abs(ix) * .4), dy = (y - iy) * (1 + Math.abs(iy) * .7), d = Math.hypot(dx, dy);
+      const lidShade = clamp((y - yu) / .2, .3, 1);
+      const glint = Math.hypot((dx + .12) / 1.2, dy + .13);
+      const cx = (mouse.px - W / 2) / S - ix, cy = (mouse.py - H / 2) / S - iy, cl = Math.hypot(cx, cy) || 1;
+      const glint2 = mouse.last ? Math.hypot(dx - cx / cl * .17, dy - cy / cl * .17) : Math.hypot(dx - .13, dy - .1);
+      if (glint < .06 || glint2 < .024) {
+        c = j % 2 ? "=" : "-"; col = rgb(245, 250, 255);
+      } else if (d < pupil) {
+        c = n < .65 ? "@" : "#";
+        const v = 22 + 20 * (d / pupil) ** 4; col = rgb(v, v + 4, v + 12);
+      } else if (d < R) {
+        const T = themes[theme];
+        const a = Math.atan2(dy, dx), q = (d - pupil) / (R - pupil);
+        const w = a + noise(q * 5, a * 3) * .12;             // извилистые волокна
+        const f = .6 * noise(Math.cos(w) * 22 + q * 2, Math.sin(w) * 22 + q * 2)
+                + .4 * noise(Math.cos(w) * 48, Math.sin(w) * 48 + q * 5);
+        const ring = .82 + .18 * Math.sin(q * 26 - t / 420);  // бегущие кольца
+        const sweep = 1 + .3 * Math.max(0, Math.cos(a - t / 1400)) ** 6;
+        const light = (.25 + f * f * 2.1) * ring * sweep * lidShade * (dy > 0 ? 1.2 : .85);
+        const collar = .3 + .14 * noise(Math.cos(a) * 7, Math.sin(a) * 7);
+        const bracket = dx < 0 ? "(" : ")";
+        if (Math.abs(q - collar) < .06 && n < .55) {
+          const tw = .75 + .25 * Math.sin(t / 260 + n * 40);
+          c = "*"; col = rgb(...T.star.map(v => v * tw * lidShade));
+        } else {
+          const m = clamp((q - .25) * 1.7), dark = q > .84 ? .35 : q < .07 ? .5 : 1;
+          c = q > .9 ? (n < .5 ? "#" : "@") : f > .5 ? bracket : f > .36 ? pick("!:?", n) : pick("+=*", n);
+          col = rgb(...T.in.map((v, k) => lerp(v, T.out[k], m) * light * dark));
+        }
+      } else {
+        const sphere = clamp(1 - (x * x * .7 + y * y * 1.2));
+        const v = (55 + 165 * sphere) * lidShade + beat * 5;
+        c = lidShade < .55 ? (n < .5 ? ":" : "?") : v > 175 ? pick("°,,-", n) : pick(",-:=", n);
+        col = rgb(v, v * .95, v * .93);
+        if (d < R + .025) col = rgb(v * .5, v * .55, v * .57);
+        if (x < -.84 && Math.abs(y - meetY(x)) < .07) { c = n < .5 ? "°" : "*"; col = rgb(150, 75, 72); }
+      }
+    } else {
+      // влажный край век и кожа
+      const edgeU = inX ? Math.abs(y - yu) : 1, edgeL = inX ? Math.abs(y - yl) : 1;
+      const crease = -.72 * Math.pow(Math.max(0, 1 - x * x / 1.2), .7) - .08 * x + (1 - open) * .06;
+      if (edgeU < ch / S * .9) { c = n < .5 ? "@" : "#"; col = rgb(125, 92, 82); }
+      else if (edgeL < ch / S * .6) { c = n < .5 ? "=" : "?"; col = rgb(150, 108, 100); }
+      else if (inX && y < yu && y > upperY(x, 1) - .02) {      // опущенное веко
+        const g = 55 + 55 * clamp((y - upperY(x, 1)) / .6);
+        if (n < .75) { c = pick("-,:=", noise(i * .3, j * .6)); col = rgb(g * 1.35, g, g * .86); }
+      } else if (Math.abs(y - crease) < .025 && Math.abs(x) < 1.02) {
+        c = n < .5 ? "=" : "-"; col = rgb(115, 84, 74);
+      } else {
+        const T = themes[theme];
+        const r = Math.hypot(x / 1.45, (y + .08) / .92);
+        const brow = -.86 + .2 * x * x - .07 * x;
+        const fold = Math.min(Math.abs(y - crease + .1), Math.abs(y - (.56 * arch(x * .8) + .04)));
+        if (Math.abs(x) < 1.1 && Math.abs(y - brow) < .075 * (1.25 - Math.abs(x))) {
+          c = x < 0 ? pick("/(-", n) : pick("-=)", n); const g = 40 + 70 * hash(j, i); col = rgb(g * 1.2, g, g * .9);
+        } else if (fold < .018 && Math.abs(x) < 1 && n < .7) {
+          c = "-"; col = rgb(...T.skin.map(v => v * 55));
+        } else {
+          const wave = Math.pow(.5 + .5 * Math.sin(r * 17 - t / 330), 6);  // волны от зрачка
+          const flow = noise(i * .09, j * .16 - t / 2600);
+          const fade = clamp(1.55 - r) * clamp(r * 1.6 - .25);
+          if (n < fade * (.2 + flow * .5)) {
+            const g = fade * (.45 + flow * .6 + wave * .8);
+            c = pick(",,-:=+?#", flow * .7 + wave * .3 + n * .1);
+            col = rgb(...T.halo.map(v => v * g * 1.5));
+          }
+        }
+      }
+    }
+    if (c) { gch[j * cols + i] = c; gcol[j * cols + i] = col; }
+  }
+
+  // сосуды поверх склеры
+  for (const v of veins) for (const [x, y, w] of v) {
+    if (y <= upperY(x, open) + .02 || y >= lowerY(x, open) - .02 || Math.hypot(x - ix, y - iy) < R + .03) continue;
+    const p = (.65 + .35 * beat) * (.55 + .45 * w);
+    put(x, y, w > .65 ? "(" : w > .35 ? "-" : ",", rgb(215 * p, 55 * p, 55 * p));
+  }
+
+  lashes(lowLashes, open, false);
+  lashes(topLashes, open, true);
+
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "#050505";
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  for (let k = 0; k < gch.length; k++) if (gch[k]) {
+    const x = ox + (k % cols) * cw - cw * .2, y = oy + (k / cols | 0) * ch - ch * .1;
+    ctx.drawImage(sprite(gch[k], gcol[k]), Math.round(x * dpr), Math.round(y * dpr));
+  }
+  effects(t);
+}
+
+let prev = performance.now();
+function loop(t) {
+  const dt = Math.min(.05, Math.max(0, (t - prev) / 1000)); prev = t;
+  update(t, dt); render(t);
+  requestAnimationFrame(loop);
+}
+resize();
+requestAnimationFrame(loop);
+</script>
+<button class="file tl" data-id="invite"><b>ПРИГЛАШЕНИЕ</b><small>письмо и заявка</small></button><template id="invite"><p>FROM: zeroarena1509@
+TO: <b class="org">[НАЗВАНИЕ СВЯЗАННОЙ ОРГАНИЗАЦИИ]</b></p><label>Адресат: <select><option value="">— выберите организацию —</option><option>Глобальная Оккультная Коалиция (ГОК)</option><option>Повстанцы Хаоса / Хаос Insurgency</option><option>Церковь Разбитого Бога</option><option>Саркические культы / Плотоядные культы</option><option>Длань Змея</option><option>Пятая Церковь / Пятеринство</option><option>Фабрика</option><option>Маршалл, Картер и Дарк Ltd.</option><option>Доктор Развлечудов</option><option>Рестораны Эмброуза</option><option>Цирк всего тревожного Германа Фуллера</option><option>Корпорация «Вальравн»</option><option>Дир-Колледж</option><option>Голдбейкер-Райнц Ltd.</option><option>Лаборатории Прометея</option><option>Общество Уилсона по вопросам дикой природы</option><option>«Никто»</option><option>Коллектив Онир</option><option>Комитет по сохранению исламских реликвий (КСИР)</option><option>Отдел необычных происшествий (ОНП) ФБР</option><option>Отдел «П» ГРУ</option><option>Фонд Его/Её Величества по обнаружению и удержанию сверхъестественного (ФЕВОУС)</option><option>Геймеры Против Травки (ГПТ)</option><option>Комиссия по необычным грузам</option><option>Дети Алого Короля</option><option>Андресон Роботикс / Anderson Robotics</option><option>Чикагские призраки / Chicago Spirit</option><option>Имперское японское агентство по исследованию аномальных явлений (IJAMEA)</option><option>Академия Алексилва / Alexylva University</option><option>Центр ударов по акулам / Shark Punching Center</option><option>Инициатива «Три луны»</option><option>Бюро по восстановлению исламских артефактов (ORIA)</option><option>Департамент внутренних исследований и анализа (DIRA)</option><option>Отдел временной безошибочности</option><option>Глаза Свидетеля / The Black Queen</option><option>Дети Второго Хитота</option><option>Даэвиты</option><option>Пятеринство / Fifthism</option><option>Группа «Горизонт» / The Horizon Initiative</option><option>Благотворительный фонд «Манна» / Manna Charitable Foundation</option><option>Parawatch</option><option>Отдел по борьбе с необычными происшествиями (UIU)</option><option>Vikander-Kneed Technical Media</option><option>The Wandsmen</option><option>Wilson&#x27;s Wildlife Solutions</option><option>Accelerate The Future (ATF)</option><option>American Secure Containment Initiative (ASCI)</option><option>British Occult Service</option><option>Children of the Torch</option><option>Directorate K</option><option>Golden Horde</option><option>Giftschreiber / Schriftsteller</option><option>Miracle Liberation Front</option><option>OBSKURA / Obskurakorps</option><option>Pattern Screamers</option><option>PENTAGRAM</option><option>Sin Nombre Cartel</option><option>Sugarcomb Confectionery</option><option>Westhead Media</option><option>IKEA (как паранормальное агентство)</option><option>Pinkerton National Detective Agency</option><option>Oregon Research Initiative (ORI)</option><option>Silent Crusade</option><option>Society for the Preservation of Horror</option><option>Terrence Farms</option><option>Soft Hands®</option><option>Sputnik Studios</option><option>La Spada di Cristo</option><option>Thieves&#x27; Domain</option><option>Thule-Gesellschaft</option><option>Triumviraté</option><option>The Truth Shall Prevail (TTSP)</option><option>The Union</option><option>Union of Djinns, Genies and Associated Wish-Granters</option><option>The Wordsmiths Guild</option><option>YWTGTHFT</option></select></label>
+<h3>ПРИГЛАШЕНИЕ К УЧАСТИЮ</h3><p>Уважаемые представители <b class="org">[НАЗВАНИЕ СВЯЗАННОЙ ОРГАНИЗАЦИИ]</b>!
+Приглашаем вашу организацию принять участие в ежегодном соревновании под названием «Нулевое Превосходство».
+Для регистрации необходимо сформировать киберспортивную команду численностью от 2 до 4 человек.
+Заявка должна быть отправлена одним представителем команды. К сообщению необходимо приложить скриншот, подтверждающий добровольное согласие остальных участников на участие в соревновании.
+В заявке обязательно укажите:
+
+1. Название организации, от имени которой выступает команда.
+2. Состав команды и игровые псевдонимы участников.
+3. Цели, которые преследует ваша организация, принимая участие в соревновании.
+4. Предпочтения команды относительно визуального восприятия Малинового Объекта.
+
+Последний пункт является обязательным для заполнения. Допускается свободная форма ответа.
+Организатор оставляет за собой право отклонить заявку без объяснения причин.
+Приз вам известен.
+Мы надеемся, что ваша организация проявит должную заинтересованность.
+До встречи на Арене.
+ZERO ARENA · «НУЛЕВОЕ ПРЕВОСХОДСТВО»
+<i>Письмо не содержит информации об организаторе, юридическом лице или обратном адресе.</i></p><h3>ФОРМА ЗАЯВКИ</h3><textarea rows="20">ЗАЯВКА НА УЧАСТИЕ В ZERO ARENA
+Название команды:
+Представляемая организация:
+Капитан команды:
+Состав команды
+
+1. [Игровой псевдоним] (Steamid)
+2. [Игровой псевдоним] (Steamid)
+3. [Игровой псевдоним] (Steamid)
+4. [Игровой псевдоним] (Steamid)
+
+Цели участия
+[Опишите, чего ваша организация намерена добиться победой в «Нулевом Превосходстве».]
+Предпочтения относительно визуального восприятия Малинового Объекта
+[Опишите предпочтения команды.]
+Подтверждение согласия
+К заявке приложен скриншот, подтверждающий добровольное согласие всех участников команды.
+Отправитель: [Имя / позывной представителя]
+Дата: [Дата отправки]</textarea><button class="copy">Скопировать</button></template><button class="file tr" data-id="champs"><b>ЧЕМПИОНЫ</b><small>архив повреждён</small></button><template id="champs"><pre class="term"></pre></template><button class="file bl" data-id="about"><b>ОПИСАНИЕ</b><small>игра и правила</small></button><template id="about"><h3>Описание программного продукта</h3><p>«Нулевое Превосходство» — многоканальная соревновательная VR-игра, сочетающая в себе элементы Roguelike, Extraction и PvP.
+Игра рассчитана на короткие игровые сессии с высокой вариативностью событий, процедурно изменяющимися условиями и постоянной конкуренцией между участниками.</p>
+<h3>Принцип работы</h3><p>Для участия игрок использует специальный VR-шлем, обеспечивающий полноценное погружение в виртуальную среду.
+В отличие от стандартных VR-систем, ZERO ARENA использует необычный интерфейс взаимодействия с нервной системой: команды игрока преобразуются в действия его виртуального тела практически без привычной задержки между намерением и движением.
+На время игровой сессии физическое тело участника остаётся в состоянии глубокого покоя, а основное управление осуществляется через виртуальное представление игрока.
+Система способна воспроизводить широкий спектр сенсорных ощущений, включая тактильную обратную связь, физическую нагрузку и субъективное ощущение усталости. При этом заявленные пределы безопасности должны контролироваться самой платформой.</p>
+<h3>Для кого предназначена игра?</h3><p>ZERO ARENA предназначена для людей, которым известна истинная природа окружающего мира.
+Для тех, кто осознаёт существование аномального, понимает, что привычная картина реальности далеко не полна, и способен продолжать движение вперёд, несмотря на неопределённость.</p>
+<h3>Структура игрового процесса</h3><p>Структура ZERO ARENA меняется от года к году.
+Постоянными остаются лишь базовые принципы: погружение, соревнование, ограниченное время сессий и необходимость эвакуации с полученными ресурсами.
+Игровые режимы, карты, условия победы и дополнительные механики объявляются непосредственно перед началом соревнования ведущим.
+Более подробную информацию участники получают на специальном вводном собрании.</p>
+<h3>Отдельное примечание</h3><p>ZERO ARENA не гарантирует, что опыт предыдущих лет будет применим к текущему соревнованию.
+Не пытайтесь предугадать структуру следующего турнира.
+Она уже изменилась.</p><h3>Правила соревнования</h3><p>I. Регистрация
+1. От каждой Связанной Организации допускается регистрация одной команды.
+2. В составе команды должно находиться от 2 до 4 участников.
+3. Один участник назначается капитаном.
+4. Каждый участник должен подтвердить добровольное согласие на участие.
+5. Замена участников после закрытия регистрации допускается только с разрешения ведущего.
+6. Участие в турнире осуществляется исключительно от имени заявленной организации.
+II. Формат соревнований
+1. Турнир проводится в формате коротких игровых сессий.
+2. Каждый матч представляет собой отдельную игровую экспедицию.
+3. Участникам необходимо исследовать игровую территорию, собирать ресурсы, взаимодействовать с другими командами и выполнять поставленные задачи.
+4. Завершение экспедиции требует успешной эвакуации.
+5. Игроки, не сумевшие эвакуироваться, теряют результаты текущей экспедиции в соответствии с условиями конкретного режима.
+6. Правила отдельных игровых режимов могут отличаться.
+III. Игровые ограничения
+1. Запрещается использование стороннего программного обеспечения, предоставляющего нечестное преимущество.
+2. Запрещается вмешательство в оборудование других участников.
+3. Запрещается передача игровых идентификаторов третьим лицам.
+4. Запрещается использование уязвимостей платформы для изменения результатов.
+5. Запрещается намеренное нарушение работы виртуальной среды.
+6. Решения ведущего по спорным игровым ситуациям являются окончательными.
+IV. Сенсорная система
+1. Все физические ощущения в игре являются частью виртуальной симуляции.
+2. Система не должна требовать от игрока превышения индивидуальных физических возможностей.
+3. Каждый участник имеет возможность немедленно завершить сессию.
+4. При обнаружении неисправности игровая сессия автоматически приостанавливается.
+5. Отказ от продолжения игры не влечёт наказания за пределами соответствующей игровой сессии.
+V. Приз
+1. Победитель получает право на исполнение одного желания из официального каталога.
+2. Желание выбирается после завершения финального матча.
+3. Формулировка желания должна соответствовать одному из пунктов каталога.
+4. Организатор оставляет за собой право запросить подтверждение окончательного выбора.
+5. После подтверждения желание считается переданным на исполнение.
+VI. Неизвестные правила
+Некоторые положения соревнования будут объявлены ведущим непосредственно перед началом соответствующих этапов.
+Организатор не считает необходимым раскрывать всю структуру игры заранее.</p></template><button class="file br" data-id="prize"><b>1000 ЖЕЛАНИЙ</b><small>приз турнира</small></button><template id="prize"><p>V. Приз
+1. Победитель получает право на исполнение одного желания из официального каталога.
+2. Желание выбирается после завершения финального матча.
+3. Формулировка желания должна соответствовать одному из пунктов каталога.
+4. Организатор оставляет за собой право запросить подтверждение окончательного выбора.
+5. После подтверждения желание считается переданным на исполнение.</p><input type="search" placeholder="Поиск по каталогу: номер или слово"><p class="cat">КАТАЛОГ 1000 ЖЕЛАНИЙ ДЛЯ ТУРНИРА «ПРОТОКОЛ: НУЛЕВАЯ СУММА»
+
+Все желания являются игровыми пунктами. Исполнение проходит проверку на буквальную формулировку, побочные эффекты и согласие затронутых разумных существ.
+
+0001. Добиться того, чтобы организация «Фонд SCP» смогла пересмотреть один закрытый протокол.
+0002. Добиться того, чтобы организация «Фонд SCP» смогла узнать правду об одном засекреченном проекте.
+0003. Добиться того, чтобы организация «Фонд SCP» смогла прекратить один неэтичный эксперимент.
+0004. Добиться того, чтобы организация «Фонд SCP» смогла получить доступ к безопасному архиву.
+0005. Добиться того, чтобы организация «Фонд SCP» смогла освободить одного невиновного заключённого.
+0006. Добиться того, чтобы организация «Фонд SCP» смогла восстановить записи об одном инциденте.
+0007. Добиться того, чтобы организация «Фонд SCP» смогла провести независимую проверку руководства.
+0008. Добиться того, чтобы организация «Фонд SCP» смогла защитить свидетелей одного дела.
+0009. Добиться того, чтобы организация «Фонд SCP» смогла вернуть сотруднику его честное имя.
+0010. Добиться того, чтобы организация «Фонд SCP» смогла создать канал переговоров с нейтральными посредниками.
+0011. Добиться того, чтобы организация «Глобальная Оккультная Коалиция» смогла пересмотреть один закрытый протокол.
+0012. Добиться того, чтобы организация «Глобальная Оккультная Коалиция» смогла узнать правду об одном засекреченном проекте.
+0013. Добиться того, чтобы организация «Глобальная Оккультная Коалиция» смогла прекратить один неэтичный эксперимент.
+0014. Добиться того, чтобы организация «Глобальная Оккультная Коалиция» смогла получить доступ к безопасному архиву.
+0015. Добиться того, чтобы организация «Глобальная Оккультная Коалиция» смогла освободить одного невиновного заключённого.
+0016. Добиться того, чтобы организация «Глобальная Оккультная Коалиция» смогла восстановить записи об одном инциденте.
+0017. Добиться того, чтобы организация «Глобальная Оккультная Коалиция» смогла провести независимую проверку руководства.
+0018. Добиться того, чтобы организация «Глобальная Оккультная Коалиция» смогла защитить свидетелей одного дела.
+0019. Добиться того, чтобы организация «Глобальная Оккультная Коалиция» смогла вернуть сотруднику его честное имя.
+0020. Добиться того, чтобы организация «Глобальная Оккультная Коалиция» смогла создать канал переговоров с нейтральными посредниками.
+0021. Добиться того, чтобы организация «Повстанцы Хаоса» смогла пересмотреть один закрытый протокол.
+0022. Добиться того, чтобы организация «Повстанцы Хаоса» смогла узнать правду об одном засекреченном проекте.
+0023. Добиться того, чтобы организация «Повстанцы Хаоса» смогла прекратить один неэтичный эксперимент.
+0024. Добиться того, чтобы организация «Повстанцы Хаоса» смогла получить доступ к безопасному архиву.
+0025. Добиться того, чтобы организация «Повстанцы Хаоса» смогла освободить одного невиновного заключённого.
+0026. Добиться того, чтобы организация «Повстанцы Хаоса» смогла восстановить записи об одном инциденте.
+0027. Добиться того, чтобы организация «Повстанцы Хаоса» смогла провести независимую проверку руководства.
+0028. Добиться того, чтобы организация «Повстанцы Хаоса» смогла защитить свидетелей одного дела.
+0029. Добиться того, чтобы организация «Повстанцы Хаоса» смогла вернуть сотруднику его честное имя.
+0030. Добиться того, чтобы организация «Повстанцы Хаоса» смогла создать канал переговоров с нейтральными посредниками.
+0031. Добиться того, чтобы организация «Церковь Разбитого Бога» смогла пересмотреть один закрытый протокол.
+0032. Добиться того, чтобы организация «Церковь Разбитого Бога» смогла узнать правду об одном засекреченном проекте.
+0033. Добиться того, чтобы организация «Церковь Разбитого Бога» смогла прекратить один неэтичный эксперимент.
+0034. Добиться того, чтобы организация «Церковь Разбитого Бога» смогла получить доступ к безопасному архиву.
+0035. Добиться того, чтобы организация «Церковь Разбитого Бога» смогла освободить одного невиновного заключённого.
+0036. Добиться того, чтобы организация «Церковь Разбитого Бога» смогла восстановить записи об одном инциденте.
+0037. Добиться того, чтобы организация «Церковь Разбитого Бога» смогла провести независимую проверку руководства.
+0038. Добиться того, чтобы организация «Церковь Разбитого Бога» смогла защитить свидетелей одного дела.
+0039. Добиться того, чтобы организация «Церковь Разбитого Бога» смогла вернуть сотруднику его честное имя.
+0040. Добиться того, чтобы организация «Церковь Разбитого Бога» смогла создать канал переговоров с нейтральными посредниками.
+0041. Добиться того, чтобы организация «Маршал, Картер и Дарк» смогла пересмотреть один закрытый протокол.
+0042. Добиться того, чтобы организация «Маршал, Картер и Дарк» смогла узнать правду об одном засекреченном проекте.
+0043. Добиться того, чтобы организация «Маршал, Картер и Дарк» смогла прекратить один неэтичный эксперимент.
+0044. Добиться того, чтобы организация «Маршал, Картер и Дарк» смогла получить доступ к безопасному архиву.
+0045. Добиться того, чтобы организация «Маршал, Картер и Дарк» смогла освободить одного невиновного заключённого.
+0046. Добиться того, чтобы организация «Маршал, Картер и Дарк» смогла восстановить записи об одном инциденте.
+0047. Добиться того, чтобы организация «Маршал, Картер и Дарк» смогла провести независимую проверку руководства.
+0048. Добиться того, чтобы организация «Маршал, Картер и Дарк» смогла защитить свидетелей одного дела.
+0049. Добиться того, чтобы организация «Маршал, Картер и Дарк» смогла вернуть сотруднику его честное имя.
+0050. Добиться того, чтобы организация «Маршал, Картер и Дарк» смогла создать канал переговоров с нейтральными посредниками.
+0051. Добиться того, чтобы организация «Серпентс Хэнд» смогла пересмотреть один закрытый протокол.
+0052. Добиться того, чтобы организация «Серпентс Хэнд» смогла узнать правду об одном засекреченном проекте.
+0053. Добиться того, чтобы организация «Серпентс Хэнд» смогла прекратить один неэтичный эксперимент.
+0054. Добиться того, чтобы организация «Серпентс Хэнд» смогла получить доступ к безопасному архиву.
+0055. Добиться того, чтобы организация «Серпентс Хэнд» смогла освободить одного невиновного заключённого.
+0056. Добиться того, чтобы организация «Серпентс Хэнд» смогла восстановить записи об одном инциденте.
+0057. Добиться того, чтобы организация «Серпентс Хэнд» смогла провести независимую проверку руководства.
+0058. Добиться того, чтобы организация «Серпентс Хэнд» смогла защитить свидетелей одного дела.
+0059. Добиться того, чтобы организация «Серпентс Хэнд» смогла вернуть сотруднику его честное имя.
+0060. Добиться того, чтобы организация «Серпентс Хэнд» смогла создать канал переговоров с нейтральными посредниками.
+0061. Добиться того, чтобы организация «Академия Резонанса» смогла пересмотреть один закрытый протокол.
+0062. Добиться того, чтобы организация «Академия Резонанса» смогла узнать правду об одном засекреченном проекте.
+0063. Добиться того, чтобы организация «Академия Резонанса» смогла прекратить один неэтичный эксперимент.
+0064. Добиться того, чтобы организация «Академия Резонанса» смогла получить доступ к безопасному архиву.
+0065. Добиться того, чтобы организация «Академия Резонанса» смогла освободить одного невиновного заключённого.
+0066. Добиться того, чтобы организация «Академия Резонанса» смогла восстановить записи об одном инциденте.
+0067. Добиться того, чтобы организация «Академия Резонанса» смогла провести независимую проверку руководства.
+0068. Добиться того, чтобы организация «Академия Резонанса» смогла защитить свидетелей одного дела.
+0069. Добиться того, чтобы организация «Академия Резонанса» смогла вернуть сотруднику его честное имя.
+0070. Добиться того, чтобы организация «Академия Резонанса» смогла создать канал переговоров с нейтральными посредниками.
+0071. Добиться того, чтобы организация «Орден Чёрной Луны» смогла пересмотреть один закрытый протокол.
+0072. Добиться того, чтобы организация «Орден Чёрной Луны» смогла узнать правду об одном засекреченном проекте.
+0073. Добиться того, чтобы организация «Орден Чёрной Луны» смогла прекратить один неэтичный эксперимент.
+0074. Добиться того, чтобы организация «Орден Чёрной Луны» смогла получить доступ к безопасному архиву.
+0075. Добиться того, чтобы организация «Орден Чёрной Луны» смогла освободить одного невиновного заключённого.
+0076. Добиться того, чтобы организация «Орден Чёрной Луны» смогла восстановить записи об одном инциденте.
+0077. Добиться того, чтобы организация «Орден Чёрной Луны» смогла провести независимую проверку руководства.
+0078. Добиться того, чтобы организация «Орден Чёрной Луны» смогла защитить свидетелей одного дела.
+0079. Добиться того, чтобы организация «Орден Чёрной Луны» смогла вернуть сотруднику его честное имя.
+0080. Добиться того, чтобы организация «Орден Чёрной Луны» смогла создать канал переговоров с нейтральными посредниками.
+0081. Добиться того, чтобы организация «Гамма-логистик» смогла пересмотреть один закрытый протокол.
+0082. Добиться того, чтобы организация «Гамма-логистик» смогла узнать правду об одном засекреченном проекте.
+0083. Добиться того, чтобы организация «Гамма-логистик» смогла прекратить один неэтичный эксперимент.
+0084. Добиться того, чтобы организация «Гамма-логистик» смогла получить доступ к безопасному архиву.
+0085. Добиться того, чтобы организация «Гамма-логистик» смогла освободить одного невиновного заключённого.
+0086. Добиться того, чтобы организация «Гамма-логистик» смогла восстановить записи об одном инциденте.
+0087. Добиться того, чтобы организация «Гамма-логистик» смогла провести независимую проверку руководства.
+0088. Добиться того, чтобы организация «Гамма-логистик» смогла защитить свидетелей одного дела.
+0089. Добиться того, чтобы организация «Гамма-логистик» смогла вернуть сотруднику его честное имя.
+0090. Добиться того, чтобы организация «Гамма-логистик» смогла создать канал переговоров с нейтральными посредниками.
+0091. Добиться того, чтобы организация «Совет Наблюдателей» смогла пересмотреть один закрытый протокол.
+0092. Добиться того, чтобы организация «Совет Наблюдателей» смогла узнать правду об одном засекреченном проекте.
+0093. Добиться того, чтобы организация «Совет Наблюдателей» смогла прекратить один неэтичный эксперимент.
+0094. Добиться того, чтобы организация «Совет Наблюдателей» смогла получить доступ к безопасному архиву.
+0095. Добиться того, чтобы организация «Совет Наблюдателей» смогла освободить одного невиновного заключённого.
+0096. Добиться того, чтобы организация «Совет Наблюдателей» смогла восстановить записи об одном инциденте.
+0097. Добиться того, чтобы организация «Совет Наблюдателей» смогла провести независимую проверку руководства.
+0098. Добиться того, чтобы организация «Совет Наблюдателей» смогла защитить свидетелей одного дела.
+0099. Добиться того, чтобы организация «Совет Наблюдателей» смогла вернуть сотруднику его честное имя.
+0100. Добиться того, чтобы организация «Совет Наблюдателей» смогла создать канал переговоров с нейтральными посредниками.
+0101. Для категории «свою семью»: обеспечить безопасность на десять лет.
+0102. Для категории «свою семью»: вернуть утраченное имущество.
+0103. Для категории «свою семью»: предоставить безопасное место для жизни.
+0104. Для категории «свою семью»: узнать судьбу каждого пропавшего.
+0105. Для категории «свою семью»: защитить от повторения аномальной катастрофы.
+0106. Для категории «свою семью»: обеспечить честное расследование.
+0107. Для категории «свою семью»: вернуть право самостоятельно выбирать будущее.
+0108. Для категории «свою семью»: дать доступ к бесплатной помощи.
+0109. Для категории «свою семью»: восстановить доверие после трагедии.
+0110. Для категории «свою семью»: сохранить память о близких.
+0111. Для категории «своих друзей»: обеспечить безопасность на десять лет.
+0112. Для категории «своих друзей»: вернуть утраченное имущество.
+0113. Для категории «своих друзей»: предоставить безопасное место для жизни.
+0114. Для категории «своих друзей»: узнать судьбу каждого пропавшего.
+0115. Для категории «своих друзей»: защитить от повторения аномальной катастрофы.
+0116. Для категории «своих друзей»: обеспечить честное расследование.
+0117. Для категории «своих друзей»: вернуть право самостоятельно выбирать будущее.
+0118. Для категории «своих друзей»: дать доступ к бесплатной помощи.
+0119. Для категории «своих друзей»: восстановить доверие после трагедии.
+0120. Для категории «своих друзей»: сохранить память о близких.
+0121. Для категории «свою команду»: обеспечить безопасность на десять лет.
+0122. Для категории «свою команду»: вернуть утраченное имущество.
+0123. Для категории «свою команду»: предоставить безопасное место для жизни.
+0124. Для категории «свою команду»: узнать судьбу каждого пропавшего.
+0125. Для категории «свою команду»: защитить от повторения аномальной катастрофы.
+0126. Для категории «свою команду»: обеспечить честное расследование.
+0127. Для категории «свою команду»: вернуть право самостоятельно выбирать будущее.
+0128. Для категории «свою команду»: дать доступ к бесплатной помощи.
+0129. Для категории «свою команду»: восстановить доверие после трагедии.
+0130. Для категории «свою команду»: сохранить память о близких.
+0131. Для категории «своё поселение»: обеспечить безопасность на десять лет.
+0132. Для категории «своё поселение»: вернуть утраченное имущество.
+0133. Для категории «своё поселение»: предоставить безопасное место для жизни.
+0134. Для категории «своё поселение»: узнать судьбу каждого пропавшего.
+0135. Для категории «своё поселение»: защитить от повторения аномальной катастрофы.
+0136. Для категории «своё поселение»: обеспечить честное расследование.
+0137. Для категории «своё поселение»: вернуть право самостоятельно выбирать будущее.
+0138. Для категории «своё поселение»: дать доступ к бесплатной помощи.
+0139. Для категории «своё поселение»: восстановить доверие после трагедии.
+0140. Для категории «своё поселение»: сохранить память о близких.
+0141. Для категории «свой город»: обеспечить безопасность на десять лет.
+0142. Для категории «свой город»: вернуть утраченное имущество.
+0143. Для категории «свой город»: предоставить безопасное место для жизни.
+0144. Для категории «свой город»: узнать судьбу каждого пропавшего.
+0145. Для категории «свой город»: защитить от повторения аномальной катастрофы.
+0146. Для категории «свой город»: обеспечить честное расследование.
+0147. Для категории «свой город»: вернуть право самостоятельно выбирать будущее.
+0148. Для категории «свой город»: дать доступ к бесплатной помощи.
+0149. Для категории «свой город»: восстановить доверие после трагедии.
+0150. Для категории «свой город»: сохранить память о близких.
+0151. Для категории «одну общину»: обеспечить безопасность на десять лет.
+0152. Для категории «одну общину»: вернуть утраченное имущество.
+0153. Для категории «одну общину»: предоставить безопасное место для жизни.
+0154. Для категории «одну общину»: узнать судьбу каждого пропавшего.
+0155. Для категории «одну общину»: защитить от повторения аномальной катастрофы.
+0156. Для категории «одну общину»: обеспечить честное расследование.
+0157. Для категории «одну общину»: вернуть право самостоятельно выбирать будущее.
+0158. Для категории «одну общину»: дать доступ к бесплатной помощи.
+0159. Для категории «одну общину»: восстановить доверие после трагедии.
+0160. Для категории «одну общину»: сохранить память о близких.
+0161. Для категории «пострадавших от конкретного инцидента»: обеспечить безопасность на десять лет.
+0162. Для категории «пострадавших от конкретного инцидента»: вернуть утраченное имущество.
+0163. Для категории «пострадавших от конкретного инцидента»: предоставить безопасное место для жизни.
+0164. Для категории «пострадавших от конкретного инцидента»: узнать судьбу каждого пропавшего.
+0165. Для категории «пострадавших от конкретного инцидента»: защитить от повторения аномальной катастрофы.
+0166. Для категории «пострадавших от конкретного инцидента»: обеспечить честное расследование.
+0167. Для категории «пострадавших от конкретного инцидента»: вернуть право самостоятельно выбирать будущее.
+0168. Для категории «пострадавших от конкретного инцидента»: дать доступ к бесплатной помощи.
+0169. Для категории «пострадавших от конкретного инцидента»: восстановить доверие после трагедии.
+0170. Для категории «пострадавших от конкретного инцидента»: сохранить память о близких.
+0171. Для категории «невиновных свидетелей»: обеспечить безопасность на десять лет.
+0172. Для категории «невиновных свидетелей»: вернуть утраченное имущество.
+0173. Для категории «невиновных свидетелей»: предоставить безопасное место для жизни.
+0174. Для категории «невиновных свидетелей»: узнать судьбу каждого пропавшего.
+0175. Для категории «невиновных свидетелей»: защитить от повторения аномальной катастрофы.
+0176. Для категории «невиновных свидетелей»: обеспечить честное расследование.
+0177. Для категории «невиновных свидетелей»: вернуть право самостоятельно выбирать будущее.
+0178. Для категории «невиновных свидетелей»: дать доступ к бесплатной помощи.
+0179. Для категории «невиновных свидетелей»: восстановить доверие после трагедии.
+0180. Для категории «невиновных свидетелей»: сохранить память о близких.
+0181. Для категории «людей, потерявших дом»: обеспечить безопасность на десять лет.
+0182. Для категории «людей, потерявших дом»: вернуть утраченное имущество.
+0183. Для категории «людей, потерявших дом»: предоставить безопасное место для жизни.
+0184. Для категории «людей, потерявших дом»: узнать судьбу каждого пропавшего.
+0185. Для категории «людей, потерявших дом»: защитить от повторения аномальной катастрофы.
+0186. Для категории «людей, потерявших дом»: обеспечить честное расследование.
+0187. Для категории «людей, потерявших дом»: вернуть право самостоятельно выбирать будущее.
+0188. Для категории «людей, потерявших дом»: дать доступ к бесплатной помощи.
+0189. Для категории «людей, потерявших дом»: восстановить доверие после трагедии.
+0190. Для категории «людей, потерявших дом»: сохранить память о близких.
+0191. Для категории «бывших сотрудников проекта»: обеспечить безопасность на десять лет.
+0192. Для категории «бывших сотрудников проекта»: вернуть утраченное имущество.
+0193. Для категории «бывших сотрудников проекта»: предоставить безопасное место для жизни.
+0194. Для категории «бывших сотрудников проекта»: узнать судьбу каждого пропавшего.
+0195. Для категории «бывших сотрудников проекта»: защитить от повторения аномальной катастрофы.
+0196. Для категории «бывших сотрудников проекта»: обеспечить честное расследование.
+0197. Для категории «бывших сотрудников проекта»: вернуть право самостоятельно выбирать будущее.
+0198. Для категории «бывших сотрудников проекта»: дать доступ к бесплатной помощи.
+0199. Для категории «бывших сотрудников проекта»: восстановить доверие после трагедии.
+0200. Для категории «бывших сотрудников проекта»: сохранить память о близких.
+0201. Освободить Алого короля, приняв все последствия этого решения.
+0202. Сохранить мир в целости ещё на один год.
+0203. Освободить души, удерживаемые аномальными сущностями.
+0204. Уничтожить аномальный мир, не затронув обычную реальность.
+0205. Навсегда закрыть один нестабильный разлом между мирами.
+0206. Вернуть душам право самостоятельно выбрать посмертный путь.
+0207. Прекратить существование одного карманного измерения.
+0208. Запечатать источник бесконечного цикла катастроф.
+0209. Разорвать договор человечества с неизвестной сущностью.
+0210. Вернуть утраченное имя существу, лишённому личности.
+0211. Снять проклятие с целого населённого региона.
+0212. Остановить распространение одного метафизического заражения.
+0213. Восстановить границу между мирами живых и мёртвых.
+0214. Освободить разумных существ из одной искусственной реальности.
+0215. Уничтожить артефакт, поддерживающий вечную войну.
+0216. Сохранить существование всех известных параллельных миров.
+0217. Сделать один нестабильный мир безопасным для жизни.
+0218. Вернуть время к точке до одного катастрофического события.
+0219. Стереть из реальности одну аномалию, не стирая память о ней.
+0220. Позволить умершему человеку завершить незаконченный разговор.
+0221. Открыть безопасный путь эвакуации из параллельного мира.
+0222. Навсегда закрыть вход в параллельного мира.
+0223. Восстановить законы физики в параллельного мира.
+0224. Вернуть естественное течение времени в параллельного мира.
+0225. Освободить пленников параллельного мира.
+0226. Обезвредить источник угрозы в параллельного мира.
+0227. Восстановить память жителей параллельного мира.
+0228. Прекратить повторение событий в параллельного мира.
+0229. Установить связь с жителями параллельного мира.
+0230. Позволить жителям покинуть параллельного мира.
+0231. Открыть безопасный путь эвакуации из карманного измерения.
+0232. Навсегда закрыть вход в карманного измерения.
+0233. Восстановить законы физики в карманного измерения.
+0234. Вернуть естественное течение времени в карманного измерения.
+0235. Освободить пленников карманного измерения.
+0236. Обезвредить источник угрозы в карманного измерения.
+0237. Восстановить память жителей карманного измерения.
+0238. Прекратить повторение событий в карманного измерения.
+0239. Установить связь с жителями карманного измерения.
+0240. Позволить жителям покинуть карманного измерения.
+0241. Открыть безопасный путь эвакуации из заброшенной временной линии.
+0242. Навсегда закрыть вход в заброшенной временной линии.
+0243. Восстановить законы физики в заброшенной временной линии.
+0244. Вернуть естественное течение времени в заброшенной временной линии.
+0245. Освободить пленников заброшенной временной линии.
+0246. Обезвредить источник угрозы в заброшенной временной линии.
+0247. Восстановить память жителей заброшенной временной линии.
+0248. Прекратить повторение событий в заброшенной временной линии.
+0249. Установить связь с жителями заброшенной временной линии.
+0250. Позволить жителям покинуть заброшенной временной линии.
+0251. Открыть безопасный путь эвакуации из аномальной симуляции.
+0252. Навсегда закрыть вход в аномальной симуляции.
+0253. Восстановить законы физики в аномальной симуляции.
+0254. Вернуть естественное течение времени в аномальной симуляции.
+0255. Освободить пленников аномальной симуляции.
+0256. Обезвредить источник угрозы в аномальной симуляции.
+0257. Восстановить память жителей аномальной симуляции.
+0258. Прекратить повторение событий в аномальной симуляции.
+0259. Установить связь с жителями аномальной симуляции.
+0260. Позволить жителям покинуть аномальной симуляции.
+0261. Открыть безопасный путь эвакуации из мира с нарушенной причинностью.
+0262. Навсегда закрыть вход в мира с нарушенной причинностью.
+0263. Восстановить законы физики в мира с нарушенной причинностью.
+0264. Вернуть естественное течение времени в мира с нарушенной причинностью.
+0265. Освободить пленников мира с нарушенной причинностью.
+0266. Обезвредить источник угрозы в мира с нарушенной причинностью.
+0267. Восстановить память жителей мира с нарушенной причинностью.
+0268. Прекратить повторение событий в мира с нарушенной причинностью.
+0269. Установить связь с жителями мира с нарушенной причинностью.
+0270. Позволить жителям покинуть мира с нарушенной причинностью.
+0271. Открыть безопасный путь эвакуации из изолированной вселенной.
+0272. Навсегда закрыть вход в изолированной вселенной.
+0273. Восстановить законы физики в изолированной вселенной.
+0274. Вернуть естественное течение времени в изолированной вселенной.
+0275. Освободить пленников изолированной вселенной.
+0276. Обезвредить источник угрозы в изолированной вселенной.
+0277. Восстановить память жителей изолированной вселенной.
+0278. Прекратить повторение событий в изолированной вселенной.
+0279. Установить связь с жителями изолированной вселенной.
+0280. Позволить жителям покинуть изолированной вселенной.
+0281. Открыть безопасный путь эвакуации из мира вечной ночи.
+0282. Навсегда закрыть вход в мира вечной ночи.
+0283. Восстановить законы физики в мира вечной ночи.
+0284. Вернуть естественное течение времени в мира вечной ночи.
+0285. Освободить пленников мира вечной ночи.
+0286. Обезвредить источник угрозы в мира вечной ночи.
+0287. Восстановить память жителей мира вечной ночи.
+0288. Прекратить повторение событий в мира вечной ночи.
+0289. Установить связь с жителями мира вечной ночи.
+0290. Позволить жителям покинуть мира вечной ночи.
+0291. Открыть безопасный путь эвакуации из пространства за пределами реальности.
+0292. Навсегда закрыть вход в пространства за пределами реальности.
+0293. Восстановить законы физики в пространства за пределами реальности.
+0294. Вернуть естественное течение времени в пространства за пределами реальности.
+0295. Освободить пленников пространства за пределами реальности.
+0296. Обезвредить источник угрозы в пространства за пределами реальности.
+0297. Восстановить память жителей пространства за пределами реальности.
+0298. Прекратить повторение событий в пространства за пределами реальности.
+0299. Установить связь с жителями пространства за пределами реальности.
+0300. Позволить жителям покинуть пространства за пределами реальности.
+0301. Открыть безопасный путь эвакуации из мира отражений.
+0302. Навсегда закрыть вход в мира отражений.
+0303. Восстановить законы физики в мира отражений.
+0304. Вернуть естественное течение времени в мира отражений.
+0305. Освободить пленников мира отражений.
+0306. Обезвредить источник угрозы в мира отражений.
+0307. Восстановить память жителей мира отражений.
+0308. Прекратить повторение событий в мира отражений.
+0309. Установить связь с жителями мира отражений.
+0310. Позволить жителям покинуть мира отражений.
+0311. Открыть безопасный путь эвакуации из сновидческого измерения.
+0312. Навсегда закрыть вход в сновидческого измерения.
+0313. Восстановить законы физики в сновидческого измерения.
+0314. Вернуть естественное течение времени в сновидческого измерения.
+0315. Освободить пленников сновидческого измерения.
+0316. Обезвредить источник угрозы в сновидческого измерения.
+0317. Восстановить память жителей сновидческого измерения.
+0318. Прекратить повторение событий в сновидческого измерения.
+0319. Установить связь с жителями сновидческого измерения.
+0320. Позволить жителям покинуть сновидческого измерения.
+0321. Получить достоверный ответ о происхождении Алого короля.
+0322. Найти полный архив документов о происхождении Алого короля.
+0323. Узнать, кто первым скрыл правду о происхождении Алого короля.
+0324. Увидеть воспоминание очевидца о происхождении Алого короля.
+0325. Получить доказательства официальной версии о происхождении Алого короля.
+0326. Узнать последствия раскрытия правды о происхождении Алого короля.
+0327. Сохранить все свидетельства о происхождении Алого короля.
+0328. Провести независимое расследование происхождении Алого короля.
+0329. Узнать безопасный способ изменить последствия происхождении Алого короля.
+0330. Передать правду тем, кого она касается происхождении Алого короля.
+0331. Получить достоверный ответ о истинной природе Скрантона.
+0332. Найти полный архив документов о истинной природе Скрантона.
+0333. Узнать, кто первым скрыл правду о истинной природе Скрантона.
+0334. Увидеть воспоминание очевидца о истинной природе Скрантона.
+0335. Получить доказательства официальной версии о истинной природе Скрантона.
+0336. Узнать последствия раскрытия правды о истинной природе Скрантона.
+0337. Сохранить все свидетельства о истинной природе Скрантона.
+0338. Провести независимое расследование истинной природе Скрантона.
+0339. Узнать безопасный способ изменить последствия истинной природе Скрантона.
+0340. Передать правду тем, кого она касается истинной природе Скрантона.
+0341. Получить достоверный ответ о первом контакте с аномалиями.
+0342. Найти полный архив документов о первом контакте с аномалиями.
+0343. Узнать, кто первым скрыл правду о первом контакте с аномалиями.
+0344. Увидеть воспоминание очевидца о первом контакте с аномалиями.
+0345. Получить доказательства официальной версии о первом контакте с аномалиями.
+0346. Узнать последствия раскрытия правды о первом контакте с аномалиями.
+0347. Сохранить все свидетельства о первом контакте с аномалиями.
+0348. Провести независимое расследование первом контакте с аномалиями.
+0349. Узнать безопасный способ изменить последствия первом контакте с аномалиями.
+0350. Передать правду тем, кого она касается первом контакте с аномалиями.
+0351. Получить достоверный ответ о истории Совета O5.
+0352. Найти полный архив документов о истории Совета O5.
+0353. Узнать, кто первым скрыл правду о истории Совета O5.
+0354. Увидеть воспоминание очевидца о истории Совета O5.
+0355. Получить доказательства официальной версии о истории Совета O5.
+0356. Узнать последствия раскрытия правды о истории Совета O5.
+0357. Сохранить все свидетельства о истории Совета O5.
+0358. Провести независимое расследование истории Совета O5.
+0359. Узнать безопасный способ изменить последствия истории Совета O5.
+0360. Передать правду тем, кого она касается истории Совета O5.
+0361. Получить достоверный ответ о назначении Зоны-нулевой.
+0362. Найти полный архив документов о назначении Зоны-нулевой.
+0363. Узнать, кто первым скрыл правду о назначении Зоны-нулевой.
+0364. Увидеть воспоминание очевидца о назначении Зоны-нулевой.
+0365. Получить доказательства официальной версии о назначении Зоны-нулевой.
+0366. Узнать последствия раскрытия правды о назначении Зоны-нулевой.
+0367. Сохранить все свидетельства о назначении Зоны-нулевой.
+0368. Провести независимое расследование назначении Зоны-нулевой.
+0369. Узнать безопасный способ изменить последствия назначении Зоны-нулевой.
+0370. Передать правду тем, кого она касается назначении Зоны-нулевой.
+0371. Получить достоверный ответ о создании первого класса объектов.
+0372. Найти полный архив документов о создании первого класса объектов.
+0373. Узнать, кто первым скрыл правду о создании первого класса объектов.
+0374. Увидеть воспоминание очевидца о создании первого класса объектов.
+0375. Получить доказательства официальной версии о создании первого класса объектов.
+0376. Узнать последствия раскрытия правды о создании первого класса объектов.
+0377. Сохранить все свидетельства о создании первого класса объектов.
+0378. Провести независимое расследование создании первого класса объектов.
+0379. Узнать безопасный способ изменить последствия создании первого класса объектов.
+0380. Передать правду тем, кого она касается создании первого класса объектов.
+0381. Получить достоверный ответ о причине появления разломов.
+0382. Найти полный архив документов о причине появления разломов.
+0383. Узнать, кто первым скрыл правду о причине появления разломов.
+0384. Увидеть воспоминание очевидца о причине появления разломов.
+0385. Получить доказательства официальной версии о причине появления разломов.
+0386. Узнать последствия раскрытия правды о причине появления разломов.
+0387. Сохранить все свидетельства о причине появления разломов.
+0388. Провести независимое расследование причине появления разломов.
+0389. Узнать безопасный способ изменить последствия причине появления разломов.
+0390. Передать правду тем, кого она касается причине появления разломов.
+0391. Получить достоверный ответ о судьбе пропавшей экспедиции.
+0392. Найти полный архив документов о судьбе пропавшей экспедиции.
+0393. Узнать, кто первым скрыл правду о судьбе пропавшей экспедиции.
+0394. Увидеть воспоминание очевидца о судьбе пропавшей экспедиции.
+0395. Получить доказательства официальной версии о судьбе пропавшей экспедиции.
+0396. Узнать последствия раскрытия правды о судьбе пропавшей экспедиции.
+0397. Сохранить все свидетельства о судьбе пропавшей экспедиции.
+0398. Провести независимое расследование судьбе пропавшей экспедиции.
+0399. Узнать безопасный способ изменить последствия судьбе пропавшей экспедиции.
+0400. Передать правду тем, кого она касается судьбе пропавшей экспедиции.
+0401. Получить достоверный ответ о источнике аномальной энергии.
+0402. Найти полный архив документов о источнике аномальной энергии.
+0403. Узнать, кто первым скрыл правду о источнике аномальной энергии.
+0404. Увидеть воспоминание очевидца о источнике аномальной энергии.
+0405. Получить доказательства официальной версии о источнике аномальной энергии.
+0406. Узнать последствия раскрытия правды о источнике аномальной энергии.
+0407. Сохранить все свидетельства о источнике аномальной энергии.
+0408. Провести независимое расследование источнике аномальной энергии.
+0409. Узнать безопасный способ изменить последствия источнике аномальной энергии.
+0410. Передать правду тем, кого она касается источнике аномальной энергии.
+0411. Получить достоверный ответ о первом нарушении Завесы.
+0412. Найти полный архив документов о первом нарушении Завесы.
+0413. Узнать, кто первым скрыл правду о первом нарушении Завесы.
+0414. Увидеть воспоминание очевидца о первом нарушении Завесы.
+0415. Получить доказательства официальной версии о первом нарушении Завесы.
+0416. Узнать последствия раскрытия правды о первом нарушении Завесы.
+0417. Сохранить все свидетельства о первом нарушении Завесы.
+0418. Провести независимое расследование первом нарушении Завесы.
+0419. Узнать безопасный способ изменить последствия первом нарушении Завесы.
+0420. Передать правду тем, кого она касается первом нарушении Завесы.
+0421. Создать безопасную технологию медицины.
+0422. Получить проверенную научную теорию медицины.
+0423. Устранить главный нерешённый риск медицины.
+0424. Сделать достижения общедоступными и бесплатными медицины.
+0425. Восстановить исследовательский центр медицины.
+0426. Найти этичный способ применения медицины.
+0427. Открыть международный институт медицины.
+0428. Защитить исследователей медицины.
+0429. Открыть архив безопасных экспериментов медицины.
+0430. Предотвратить использование результатов для массового контроля медицины.
+0431. Создать безопасную технологию энергетики.
+0432. Получить проверенную научную теорию энергетики.
+0433. Устранить главный нерешённый риск энергетики.
+0434. Сделать достижения общедоступными и бесплатными энергетики.
+0435. Восстановить исследовательский центр энергетики.
+0436. Найти этичный способ применения энергетики.
+0437. Открыть международный институт энергетики.
+0438. Защитить исследователей энергетики.
+0439. Открыть архив безопасных экспериментов энергетики.
+0440. Предотвратить использование результатов для массового контроля энергетики.
+0441. Создать безопасную технологию защиты от меметических угроз.
+0442. Получить проверенную научную теорию защиты от меметических угроз.
+0443. Устранить главный нерешённый риск защиты от меметических угроз.
+0444. Сделать достижения общедоступными и бесплатными защиты от меметических угроз.
+0445. Восстановить исследовательский центр защиты от меметических угроз.
+0446. Найти этичный способ применения защиты от меметических угроз.
+0447. Открыть международный институт защиты от меметических угроз.
+0448. Защитить исследователей защиты от меметических угроз.
+0449. Открыть архив безопасных экспериментов защиты от меметических угроз.
+0450. Предотвратить использование результатов для массового контроля защиты от меметических угроз.
+0451. Создать безопасную технологию межпространственной навигации.
+0452. Получить проверенную научную теорию межпространственной навигации.
+0453. Устранить главный нерешённый риск межпространственной навигации.
+0454. Сделать достижения общедоступными и бесплатными межпространственной навигации.
+0455. Восстановить исследовательский центр межпространственной навигации.
+0456. Найти этичный способ применения межпространственной навигации.
+0457. Открыть международный институт межпространственной навигации.
+0458. Защитить исследователей межпространственной навигации.
+0459. Открыть архив безопасных экспериментов межпространственной навигации.
+0460. Предотвратить использование результатов для массового контроля межпространственной навигации.
+0461. Создать безопасную технологию восстановления памяти.
+0462. Получить проверенную научную теорию восстановления памяти.
+0463. Устранить главный нерешённый риск восстановления памяти.
+0464. Сделать достижения общедоступными и бесплатными восстановления памяти.
+0465. Восстановить исследовательский центр восстановления памяти.
+0466. Найти этичный способ применения восстановления памяти.
+0467. Открыть международный институт восстановления памяти.
+0468. Защитить исследователей восстановления памяти.
+0469. Открыть архив безопасных экспериментов восстановления памяти.
+0470. Предотвратить использование результатов для массового контроля восстановления памяти.
+0471. Создать безопасную технологию сдерживания аномалий.
+0472. Получить проверенную научную теорию сдерживания аномалий.
+0473. Устранить главный нерешённый риск сдерживания аномалий.
+0474. Сделать достижения общедоступными и бесплатными сдерживания аномалий.
+0475. Восстановить исследовательский центр сдерживания аномалий.
+0476. Найти этичный способ применения сдерживания аномалий.
+0477. Открыть международный институт сдерживания аномалий.
+0478. Защитить исследователей сдерживания аномалий.
+0479. Открыть архив безопасных экспериментов сдерживания аномалий.
+0480. Предотвратить использование результатов для массового контроля сдерживания аномалий.
+0481. Создать безопасную технологию искусственного интеллекта.
+0482. Получить проверенную научную теорию искусственного интеллекта.
+0483. Устранить главный нерешённый риск искусственного интеллекта.
+0484. Сделать достижения общедоступными и бесплатными искусственного интеллекта.
+0485. Восстановить исследовательский центр искусственного интеллекта.
+0486. Найти этичный способ применения искусственного интеллекта.
+0487. Открыть международный институт искусственного интеллекта.
+0488. Защитить исследователей искусственного интеллекта.
+0489. Открыть архив безопасных экспериментов искусственного интеллекта.
+0490. Предотвратить использование результатов для массового контроля искусственного интеллекта.
+0491. Создать безопасную технологию экологической безопасности.
+0492. Получить проверенную научную теорию экологической безопасности.
+0493. Устранить главный нерешённый риск экологической безопасности.
+0494. Сделать достижения общедоступными и бесплатными экологической безопасности.
+0495. Восстановить исследовательский центр экологической безопасности.
+0496. Найти этичный способ применения экологической безопасности.
+0497. Открыть международный институт экологической безопасности.
+0498. Защитить исследователей экологической безопасности.
+0499. Открыть архив безопасных экспериментов экологической безопасности.
+0500. Предотвратить использование результатов для массового контроля экологической безопасности.
+0501. Создать безопасную технологию квантовой связи.
+0502. Получить проверенную научную теорию квантовой связи.
+0503. Устранить главный нерешённый риск квантовой связи.
+0504. Сделать достижения общедоступными и бесплатными квантовой связи.
+0505. Восстановить исследовательский центр квантовой связи.
+0506. Найти этичный способ применения квантовой связи.
+0507. Открыть международный институт квантовой связи.
+0508. Защитить исследователей квантовой связи.
+0509. Открыть архив безопасных экспериментов квантовой связи.
+0510. Предотвратить использование результатов для массового контроля квантовой связи.
+0511. Создать безопасную технологию изучения времени.
+0512. Получить проверенную научную теорию изучения времени.
+0513. Устранить главный нерешённый риск изучения времени.
+0514. Сделать достижения общедоступными и бесплатными изучения времени.
+0515. Восстановить исследовательский центр изучения времени.
+0516. Найти этичный способ применения изучения времени.
+0517. Открыть международный институт изучения времени.
+0518. Защитить исследователей изучения времени.
+0519. Открыть архив безопасных экспериментов изучения времени.
+0520. Предотвратить использование результатов для массового контроля изучения времени.
+0521. Получить возможность поговорить с любым человеком, который согласится на разговор.
+0522. Узнать ответ на один вопрос, который невозможно проверить обычными методами.
+0523. Вернуть один утраченный предмет, имеющий личную ценность.
+0524. Получить дом в безопасном месте, не нарушая чужих прав.
+0525. Обрести возможность свободно путешествовать между странами.
+0526. Получить образование в любой выбранной области.
+0527. Открыть независимую исследовательскую лабораторию.
+0528. Создать произведение искусства, которое переживёт века.
+0529. Получить возможность понимать любой язык, не теряя собственного.
+0530. Найти человека, с которым потеряна связь, если он жив и согласен на контакт.
+0531. Получить честный ответ на один заданный вопрос.
+0532. Вернуть одно забытое счастливое воспоминание.
+0533. Получить шанс исправить одну ошибку без вреда для других.
+0534. Снять с себя несправедливое обвинение.
+0535. Получить признание за работу, которую присвоили другие.
+0536. Обрести независимость от чужого сверхъестественного контроля.
+0537. Получить возможность видеть подлинную историю любого предмета.
+0538. Один раз безопасно остановить время на одну минуту.
+0539. Получить личную библиотеку со всеми доступными книгами.
+0540. Получить билет в любое место, куда можно безопасно добраться.
+0541. Получить возможность изучить любой язык с наставниками.
+0542. Получить возможность изучить любой язык без потери индивидуальности.
+0543. Получить возможность изучить любой язык за счёт честного обучения.
+0544. Получить возможность изучить любой язык с возможностью передать навык другим.
+0545. Получить возможность изучить любой язык без вреда окружающим.
+0546. Получить возможность изучить любой язык с доступом к лучшим учебным материалам.
+0547. Получить возможность изучить любой язык в удобном темпе.
+0548. Получить возможность изучить любой язык с правом отказаться в любой момент.
+0549. Получить возможность изучить любой язык без изменения памяти.
+0550. Получить возможность изучить любой язык с сохранением права на ошибку.
+0551. Получить возможность освоить музыкальный инструмент с наставниками.
+0552. Получить возможность освоить музыкальный инструмент без потери индивидуальности.
+0553. Получить возможность освоить музыкальный инструмент за счёт честного обучения.
+0554. Получить возможность освоить музыкальный инструмент с возможностью передать навык другим.
+0555. Получить возможность освоить музыкальный инструмент без вреда окружающим.
+0556. Получить возможность освоить музыкальный инструмент с доступом к лучшим учебным материалам.
+0557. Получить возможность освоить музыкальный инструмент в удобном темпе.
+0558. Получить возможность освоить музыкальный инструмент с правом отказаться в любой момент.
+0559. Получить возможность освоить музыкальный инструмент без изменения памяти.
+0560. Получить возможность освоить музыкальный инструмент с сохранением права на ошибку.
+0561. Получить возможность научиться создавать игры с наставниками.
+0562. Получить возможность научиться создавать игры без потери индивидуальности.
+0563. Получить возможность научиться создавать игры за счёт честного обучения.
+0564. Получить возможность научиться создавать игры с возможностью передать навык другим.
+0565. Получить возможность научиться создавать игры без вреда окружающим.
+0566. Получить возможность научиться создавать игры с доступом к лучшим учебным материалам.
+0567. Получить возможность научиться создавать игры в удобном темпе.
+0568. Получить возможность научиться создавать игры с правом отказаться в любой момент.
+0569. Получить возможность научиться создавать игры без изменения памяти.
+0570. Получить возможность научиться создавать игры с сохранением права на ошибку.
+0571. Получить возможность получить мастерство в живописи с наставниками.
+0572. Получить возможность получить мастерство в живописи без потери индивидуальности.
+0573. Получить возможность получить мастерство в живописи за счёт честного обучения.
+0574. Получить возможность получить мастерство в живописи с возможностью передать навык другим.
+0575. Получить возможность получить мастерство в живописи без вреда окружающим.
+0576. Получить возможность получить мастерство в живописи с доступом к лучшим учебным материалам.
+0577. Получить возможность получить мастерство в живописи в удобном темпе.
+0578. Получить возможность получить мастерство в живописи с правом отказаться в любой момент.
+0579. Получить возможность получить мастерство в живописи без изменения памяти.
+0580. Получить возможность получить мастерство в живописи с сохранением права на ошибку.
+0581. Получить возможность изучить историю аномалий с наставниками.
+0582. Получить возможность изучить историю аномалий без потери индивидуальности.
+0583. Получить возможность изучить историю аномалий за счёт честного обучения.
+0584. Получить возможность изучить историю аномалий с возможностью передать навык другим.
+0585. Получить возможность изучить историю аномалий без вреда окружающим.
+0586. Получить возможность изучить историю аномалий с доступом к лучшим учебным материалам.
+0587. Получить возможность изучить историю аномалий в удобном темпе.
+0588. Получить возможность изучить историю аномалий с правом отказаться в любой момент.
+0589. Получить возможность изучить историю аномалий без изменения памяти.
+0590. Получить возможность изучить историю аномалий с сохранением права на ошибку.
+0591. Получить возможность освоить сложную математику с наставниками.
+0592. Получить возможность освоить сложную математику без потери индивидуальности.
+0593. Получить возможность освоить сложную математику за счёт честного обучения.
+0594. Получить возможность освоить сложную математику с возможностью передать навык другим.
+0595. Получить возможность освоить сложную математику без вреда окружающим.
+0596. Получить возможность освоить сложную математику с доступом к лучшим учебным материалам.
+0597. Получить возможность освоить сложную математику в удобном темпе.
+0598. Получить возможность освоить сложную математику с правом отказаться в любой момент.
+0599. Получить возможность освоить сложную математику без изменения памяти.
+0600. Получить возможность освоить сложную математику с сохранением права на ошибку.
+0601. Получить возможность научиться вести переговоры с наставниками.
+0602. Получить возможность научиться вести переговоры без потери индивидуальности.
+0603. Получить возможность научиться вести переговоры за счёт честного обучения.
+0604. Получить возможность научиться вести переговоры с возможностью передать навык другим.
+0605. Получить возможность научиться вести переговоры без вреда окружающим.
+0606. Получить возможность научиться вести переговоры с доступом к лучшим учебным материалам.
+0607. Получить возможность научиться вести переговоры в удобном темпе.
+0608. Получить возможность научиться вести переговоры с правом отказаться в любой момент.
+0609. Получить возможность научиться вести переговоры без изменения памяти.
+0610. Получить возможность научиться вести переговоры с сохранением права на ошибку.
+0611. Получить возможность стать выдающимся исследователем с наставниками.
+0612. Получить возможность стать выдающимся исследователем без потери индивидуальности.
+0613. Получить возможность стать выдающимся исследователем за счёт честного обучения.
+0614. Получить возможность стать выдающимся исследователем с возможностью передать навык другим.
+0615. Получить возможность стать выдающимся исследователем без вреда окружающим.
+0616. Получить возможность стать выдающимся исследователем с доступом к лучшим учебным материалам.
+0617. Получить возможность стать выдающимся исследователем в удобном темпе.
+0618. Получить возможность стать выдающимся исследователем с правом отказаться в любой момент.
+0619. Получить возможность стать выдающимся исследователем без изменения памяти.
+0620. Получить возможность стать выдающимся исследователем с сохранением права на ошибку.
+0621. Получить возможность освоить инженерное дело с наставниками.
+0622. Получить возможность освоить инженерное дело без потери индивидуальности.
+0623. Получить возможность освоить инженерное дело за счёт честного обучения.
+0624. Получить возможность освоить инженерное дело с возможностью передать навык другим.
+0625. Получить возможность освоить инженерное дело без вреда окружающим.
+0626. Получить возможность освоить инженерное дело с доступом к лучшим учебным материалам.
+0627. Получить возможность освоить инженерное дело в удобном темпе.
+0628. Получить возможность освоить инженерное дело с правом отказаться в любой момент.
+0629. Получить возможность освоить инженерное дело без изменения памяти.
+0630. Получить возможность освоить инженерное дело с сохранением права на ошибку.
+0631. Получить возможность научиться сохранять хладнокровие в кризисе с наставниками.
+0632. Получить возможность научиться сохранять хладнокровие в кризисе без потери индивидуальности.
+0633. Получить возможность научиться сохранять хладнокровие в кризисе за счёт честного обучения.
+0634. Получить возможность научиться сохранять хладнокровие в кризисе с возможностью передать навык другим.
+0635. Получить возможность научиться сохранять хладнокровие в кризисе без вреда окружающим.
+0636. Получить возможность научиться сохранять хладнокровие в кризисе с доступом к лучшим учебным материалам.
+0637. Получить возможность научиться сохранять хладнокровие в кризисе в удобном темпе.
+0638. Получить возможность научиться сохранять хладнокровие в кризисе с правом отказаться в любой момент.
+0639. Получить возможность научиться сохранять хладнокровие в кризисе без изменения памяти.
+0640. Получить возможность научиться сохранять хладнокровие в кризисе с сохранением права на ошибку.
+0641. Полностью восстановить без возвращения прежних опасностей один разрушенный город.
+0642. Сохранить свидетельства для будущих поколений один разрушенный город.
+0643. Создать безопасную архивную копию один разрушенный город.
+0644. Узнать точную причину разрушения один разрушенный город.
+0645. Вернуть законным владельцам всё уцелевшее один разрушенный город.
+0646. Обеспечить независимый контроль восстановления один разрушенный город.
+0647. Дать пострадавшим право участвовать в восстановлении один разрушенный город.
+0648. Предотвратить повторное разрушение один разрушенный город.
+0649. Открыть безопасную часть для исследователей один разрушенный город.
+0650. Установить мемориал в память о погибших и пропавших один разрушенный город.
+0651. Полностью восстановить без возвращения прежних опасностей одну повреждённую Зону.
+0652. Сохранить свидетельства для будущих поколений одну повреждённую Зону.
+0653. Создать безопасную архивную копию одну повреждённую Зону.
+0654. Узнать точную причину разрушения одну повреждённую Зону.
+0655. Вернуть законным владельцам всё уцелевшее одну повреждённую Зону.
+0656. Обеспечить независимый контроль восстановления одну повреждённую Зону.
+0657. Дать пострадавшим право участвовать в восстановлении одну повреждённую Зону.
+0658. Предотвратить повторное разрушение одну повреждённую Зону.
+0659. Открыть безопасную часть для исследователей одну повреждённую Зону.
+0660. Установить мемориал в память о погибших и пропавших одну повреждённую Зону.
+0661. Полностью восстановить без возвращения прежних опасностей утраченный архив.
+0662. Сохранить свидетельства для будущих поколений утраченный архив.
+0663. Создать безопасную архивную копию утраченный архив.
+0664. Узнать точную причину разрушения утраченный архив.
+0665. Вернуть законным владельцам всё уцелевшее утраченный архив.
+0666. Обеспечить независимый контроль восстановления утраченный архив.
+0667. Дать пострадавшим право участвовать в восстановлении утраченный архив.
+0668. Предотвратить повторное разрушение утраченный архив.
+0669. Открыть безопасную часть для исследователей утраченный архив.
+0670. Установить мемориал в память о погибших и пропавших утраченный архив.
+0671. Полностью восстановить без возвращения прежних опасностей экосистему после аномального бедствия.
+0672. Сохранить свидетельства для будущих поколений экосистему после аномального бедствия.
+0673. Создать безопасную архивную копию экосистему после аномального бедствия.
+0674. Узнать точную причину разрушения экосистему после аномального бедствия.
+0675. Вернуть законным владельцам всё уцелевшее экосистему после аномального бедствия.
+0676. Обеспечить независимый контроль восстановления экосистему после аномального бедствия.
+0677. Дать пострадавшим право участвовать в восстановлении экосистему после аномального бедствия.
+0678. Предотвратить повторное разрушение экосистему после аномального бедствия.
+0679. Открыть безопасную часть для исследователей экосистему после аномального бедствия.
+0680. Установить мемориал в память о погибших и пропавших экосистему после аномального бедствия.
+0681. Полностью восстановить без возвращения прежних опасностей разрушенную временную линию.
+0682. Сохранить свидетельства для будущих поколений разрушенную временную линию.
+0683. Создать безопасную архивную копию разрушенную временную линию.
+0684. Узнать точную причину разрушения разрушенную временную линию.
+0685. Вернуть законным владельцам всё уцелевшее разрушенную временную линию.
+0686. Обеспечить независимый контроль восстановления разрушенную временную линию.
+0687. Дать пострадавшим право участвовать в восстановлении разрушенную временную линию.
+0688. Предотвратить повторное разрушение разрушенную временную линию.
+0689. Открыть безопасную часть для исследователей разрушенную временную линию.
+0690. Установить мемориал в память о погибших и пропавших разрушенную временную линию.
+0691. Полностью восстановить без возвращения прежних опасностей повреждённую границу измерений.
+0692. Сохранить свидетельства для будущих поколений повреждённую границу измерений.
+0693. Создать безопасную архивную копию повреждённую границу измерений.
+0694. Узнать точную причину разрушения повреждённую границу измерений.
+0695. Вернуть законным владельцам всё уцелевшее повреждённую границу измерений.
+0696. Обеспечить независимый контроль восстановления повреждённую границу измерений.
+0697. Дать пострадавшим право участвовать в восстановлении повреждённую границу измерений.
+0698. Предотвратить повторное разрушение повреждённую границу измерений.
+0699. Открыть безопасную часть для исследователей повреждённую границу измерений.
+0700. Установить мемориал в память о погибших и пропавших повреждённую границу измерений.
+0701. Полностью восстановить без возвращения прежних опасностей заброшенную исследовательскую станцию.
+0702. Сохранить свидетельства для будущих поколений заброшенную исследовательскую станцию.
+0703. Создать безопасную архивную копию заброшенную исследовательскую станцию.
+0704. Узнать точную причину разрушения заброшенную исследовательскую станцию.
+0705. Вернуть законным владельцам всё уцелевшее заброшенную исследовательскую станцию.
+0706. Обеспечить независимый контроль восстановления заброшенную исследовательскую станцию.
+0707. Дать пострадавшим право участвовать в восстановлении заброшенную исследовательскую станцию.
+0708. Предотвратить повторное разрушение заброшенную исследовательскую станцию.
+0709. Открыть безопасную часть для исследователей заброшенную исследовательскую станцию.
+0710. Установить мемориал в память о погибших и пропавших заброшенную исследовательскую станцию.
+0711. Полностью восстановить без возвращения прежних опасностей сообщество после эвакуации.
+0712. Сохранить свидетельства для будущих поколений сообщество после эвакуации.
+0713. Создать безопасную архивную копию сообщество после эвакуации.
+0714. Узнать точную причину разрушения сообщество после эвакуации.
+0715. Вернуть законным владельцам всё уцелевшее сообщество после эвакуации.
+0716. Обеспечить независимый контроль восстановления сообщество после эвакуации.
+0717. Дать пострадавшим право участвовать в восстановлении сообщество после эвакуации.
+0718. Предотвратить повторное разрушение сообщество после эвакуации.
+0719. Открыть безопасную часть для исследователей сообщество после эвакуации.
+0720. Установить мемориал в память о погибших и пропавших сообщество после эвакуации.
+0721. Полностью восстановить без возвращения прежних опасностей исторический памятник.
+0722. Сохранить свидетельства для будущих поколений исторический памятник.
+0723. Создать безопасную архивную копию исторический памятник.
+0724. Узнать точную причину разрушения исторический памятник.
+0725. Вернуть законным владельцам всё уцелевшее исторический памятник.
+0726. Обеспечить независимый контроль восстановления исторический памятник.
+0727. Дать пострадавшим право участвовать в восстановлении исторический памятник.
+0728. Предотвратить повторное разрушение исторический памятник.
+0729. Открыть безопасную часть для исследователей исторический памятник.
+0730. Установить мемориал в память о погибших и пропавших исторический памятник.
+0731. Полностью восстановить без возвращения прежних опасностей память о забытом инциденте.
+0732. Сохранить свидетельства для будущих поколений память о забытом инциденте.
+0733. Создать безопасную архивную копию память о забытом инциденте.
+0734. Узнать точную причину разрушения память о забытом инциденте.
+0735. Вернуть законным владельцам всё уцелевшее память о забытом инциденте.
+0736. Обеспечить независимый контроль восстановления память о забытом инциденте.
+0737. Дать пострадавшим право участвовать в восстановлении память о забытом инциденте.
+0738. Предотвратить повторное разрушение память о забытом инциденте.
+0739. Открыть безопасную часть для исследователей память о забытом инциденте.
+0740. Установить мемориал в память о погибших и пропавших память о забытом инциденте.
+0741. Упразднить практику амнестирования невиновных свидетелей.
+0742. Сделать решения Совета O5 проверяемыми независимой комиссией.
+0743. Создать нейтральный суд для споров между Связанными Организациями.
+0744. Обеспечить право разумных аномалий на представительство.
+0745. Запретить эксперименты над разумными существами без их согласия.
+0746. Раскрыть общественности безопасную часть архивов Фонда.
+0747. Создать независимую службу помощи пострадавшим от аномалий.
+0748. Прекратить использование невиновных людей как расходного ресурса.
+0749. Установить прозрачные правила обращения с разумными SCP-объектами.
+0750. Добиться мирного соглашения между всеми Связанными Организациями.
+0751. Обеспечить защиту сотрудников, сообщающих о нарушениях.
+0752. Создать международный протокол эвакуации при аномальных катастрофах.
+0753. Передать контроль над одним объектом его разумным обитателям.
+0754. Провести открытое расследование одного решения Совета O5.
+0755. Добиться амнистии для осуждённых по сфабрикованным аномальным делам.
+0756. Создать фонд компенсаций для жертв инцидентов.
+0757. Ограничить полномочия любой одной организации в отношении остальных.
+0758. Обеспечить равный доступ к безопасным аномальным технологиям.
+0759. Запретить уничтожение разумных аномалий без рассмотрения альтернатив.
+0760. Создать постоянный дипломатический совет Связанных Организаций.
+0761. Ввести внутри Фонда SCP: право на независимый аудит.
+0762. Ввести внутри Фонда SCP: защиту информаторов.
+0763. Ввести внутри Фонда SCP: доступ к безопасным архивам.
+0764. Ввести внутри Фонда SCP: запрет на принудительные эксперименты.
+0765. Ввести внутри Фонда SCP: обязательную компенсацию пострадавшим.
+0766. Ввести внутри Фонда SCP: прозрачную процедуру апелляции.
+0767. Ввести внутри Фонда SCP: право разумных сущностей на переговоры.
+0768. Ввести внутри Фонда SCP: контроль за применением амнестиков.
+0769. Ввести внутри Фонда SCP: независимое расследование инцидентов.
+0770. Ввести внутри Фонда SCP: публичный отчёт о расходовании ресурсов.
+0771. Ввести внутри ГОК: право на независимый аудит.
+0772. Ввести внутри ГОК: защиту информаторов.
+0773. Ввести внутри ГОК: доступ к безопасным архивам.
+0774. Ввести внутри ГОК: запрет на принудительные эксперименты.
+0775. Ввести внутри ГОК: обязательную компенсацию пострадавшим.
+0776. Ввести внутри ГОК: прозрачную процедуру апелляции.
+0777. Ввести внутри ГОК: право разумных сущностей на переговоры.
+0778. Ввести внутри ГОК: контроль за применением амнестиков.
+0779. Ввести внутри ГОК: независимое расследование инцидентов.
+0780. Ввести внутри ГОК: публичный отчёт о расходовании ресурсов.
+0781. Ввести внутри Повстанцев Хаоса: право на независимый аудит.
+0782. Ввести внутри Повстанцев Хаоса: защиту информаторов.
+0783. Ввести внутри Повстанцев Хаоса: доступ к безопасным архивам.
+0784. Ввести внутри Повстанцев Хаоса: запрет на принудительные эксперименты.
+0785. Ввести внутри Повстанцев Хаоса: обязательную компенсацию пострадавшим.
+0786. Ввести внутри Повстанцев Хаоса: прозрачную процедуру апелляции.
+0787. Ввести внутри Повстанцев Хаоса: право разумных сущностей на переговоры.
+0788. Ввести внутри Повстанцев Хаоса: контроль за применением амнестиков.
+0789. Ввести внутри Повстанцев Хаоса: независимое расследование инцидентов.
+0790. Ввести внутри Повстанцев Хаоса: публичный отчёт о расходовании ресурсов.
+0791. Ввести внутри Церкви Разбитого Бога: право на независимый аудит.
+0792. Ввести внутри Церкви Разбитого Бога: защиту информаторов.
+0793. Ввести внутри Церкви Разбитого Бога: доступ к безопасным архивам.
+0794. Ввести внутри Церкви Разбитого Бога: запрет на принудительные эксперименты.
+0795. Ввести внутри Церкви Разбитого Бога: обязательную компенсацию пострадавшим.
+0796. Ввести внутри Церкви Разбитого Бога: прозрачную процедуру апелляции.
+0797. Ввести внутри Церкви Разбитого Бога: право разумных сущностей на переговоры.
+0798. Ввести внутри Церкви Разбитого Бога: контроль за применением амнестиков.
+0799. Ввести внутри Церкви Разбитого Бога: независимое расследование инцидентов.
+0800. Ввести внутри Церкви Разбитого Бога: публичный отчёт о расходовании ресурсов.
+0801. Узнать, кто создал саму виртуальную игру.
+0802. Узнать, почему список желаний ограничен ровно тысячей пунктов.
+0803. Получить право добавить один новый пункт в список.
+0804. Узнать, кто выбрал призом исполнение желания.
+0805. Выяснить, существует ли желание, отсутствующее в каталоге.
+0806. Узнать, почему некоторые пункты списка помечены невидимыми символами.
+0807. Получить возможность отказаться от приза без последствий.
+0808. Сделать так, чтобы победитель не мог быть принуждён выбрать желание.
+0809. Узнать, кто наблюдает за турниром извне.
+0810. Получить доказательство, что виртуальная игра не влияет на реальность.
+0811. Получить доказательство, что виртуальная игра влияет на реальность.
+0812. Открыть скрытый финал игры без вреда участникам.
+0813. Сохранить память всех игроков после завершения турнира.
+0814. Вернуть игрокам воспоминания, удалённые организаторами.
+0815. Узнать настоящие имена создателей игры.
+0816. Выяснить, кто написал последнюю версию правил.
+0817. Получить право задать один вопрос самой игре.
+0818. Узнать, кто первым прошёл игру.
+0819. Найти запись предыдущего турнира.
+0820. Узнать, почему игра выбрала киберспортивный формат.
+0821. Раскрыть тайный протокол финала.
+0822. Раскрыть личность неизвестного администратора.
+0823. Раскрыть историю первой команды.
+0824. Раскрыть источник сигнала из игрового ядра.
+0825. Раскрыть происхождение скрытой карты.
+0826. Раскрыть запись нулевого матча.
+0827. Раскрыть истинное назначение призового механизма.
+0828. Раскрыть условия старого соглашения.
+0829. Раскрыть связь между турниром и аномалией.
+0830. Раскрыть память предыдущего победителя.
+0831. Скрыть от посторонних тайный протокол финала.
+0832. Скрыть от посторонних личность неизвестного администратора.
+0833. Скрыть от посторонних историю первой команды.
+0834. Скрыть от посторонних источник сигнала из игрового ядра.
+0835. Скрыть от посторонних происхождение скрытой карты.
+0836. Скрыть от посторонних запись нулевого матча.
+0837. Скрыть от посторонних истинное назначение призового механизма.
+0838. Скрыть от посторонних условия старого соглашения.
+0839. Скрыть от посторонних связь между турниром и аномалией.
+0840. Скрыть от посторонних память предыдущего победителя.
+0841. Сохранить тайный протокол финала.
+0842. Сохранить личность неизвестного администратора.
+0843. Сохранить историю первой команды.
+0844. Сохранить источник сигнала из игрового ядра.
+0845. Сохранить происхождение скрытой карты.
+0846. Сохранить запись нулевого матча.
+0847. Сохранить истинное назначение призового механизма.
+0848. Сохранить условия старого соглашения.
+0849. Сохранить связь между турниром и аномалией.
+0850. Сохранить память предыдущего победителя.
+0851. Передать независимому архиву тайный протокол финала.
+0852. Передать независимому архиву личность неизвестного администратора.
+0853. Передать независимому архиву историю первой команды.
+0854. Передать независимому архиву источник сигнала из игрового ядра.
+0855. Передать независимому архиву происхождение скрытой карты.
+0856. Передать независимому архиву запись нулевого матча.
+0857. Передать независимому архиву истинное назначение призового механизма.
+0858. Передать независимому архиву условия старого соглашения.
+0859. Передать независимому архиву связь между турниром и аномалией.
+0860. Передать независимому архиву память предыдущего победителя.
+0861. Восстановить тайный протокол финала.
+0862. Восстановить личность неизвестного администратора.
+0863. Восстановить историю первой команды.
+0864. Восстановить источник сигнала из игрового ядра.
+0865. Восстановить происхождение скрытой карты.
+0866. Восстановить запись нулевого матча.
+0867. Восстановить истинное назначение призового механизма.
+0868. Восстановить условия старого соглашения.
+0869. Восстановить связь между турниром и аномалией.
+0870. Восстановить память предыдущего победителя.
+0871. Проверить подлинность тайный протокол финала.
+0872. Проверить подлинность личность неизвестного администратора.
+0873. Проверить подлинность историю первой команды.
+0874. Проверить подлинность источник сигнала из игрового ядра.
+0875. Проверить подлинность происхождение скрытой карты.
+0876. Проверить подлинность запись нулевого матча.
+0877. Проверить подлинность истинное назначение призового механизма.
+0878. Проверить подлинность условия старого соглашения.
+0879. Проверить подлинность связь между турниром и аномалией.
+0880. Проверить подлинность память предыдущего победителя.
+0881. Освободить от искажения тайный протокол финала.
+0882. Освободить от искажения личность неизвестного администратора.
+0883. Освободить от искажения историю первой команды.
+0884. Освободить от искажения источник сигнала из игрового ядра.
+0885. Освободить от искажения происхождение скрытой карты.
+0886. Освободить от искажения запись нулевого матча.
+0887. Освободить от искажения истинное назначение призового механизма.
+0888. Освободить от искажения условия старого соглашения.
+0889. Освободить от искажения связь между турниром и аномалией.
+0890. Освободить от искажения память предыдущего победителя.
+0891. Защитить от удаления тайный протокол финала.
+0892. Защитить от удаления личность неизвестного администратора.
+0893. Защитить от удаления историю первой команды.
+0894. Защитить от удаления источник сигнала из игрового ядра.
+0895. Защитить от удаления происхождение скрытой карты.
+0896. Защитить от удаления запись нулевого матча.
+0897. Защитить от удаления истинное назначение призового механизма.
+0898. Защитить от удаления условия старого соглашения.
+0899. Защитить от удаления связь между турниром и аномалией.
+0900. Защитить от удаления память предыдущего победителя.
+0901. Вернуть законному владельцу тайный протокол финала.
+0902. Вернуть законному владельцу личность неизвестного администратора.
+0903. Вернуть законному владельцу историю первой команды.
+0904. Вернуть законному владельцу источник сигнала из игрового ядра.
+0905. Вернуть законному владельцу происхождение скрытой карты.
+0906. Вернуть законному владельцу запись нулевого матча.
+0907. Вернуть законному владельцу истинное назначение призового механизма.
+0908. Вернуть законному владельцу условия старого соглашения.
+0909. Вернуть законному владельцу связь между турниром и аномалией.
+0910. Вернуть законному владельцу память предыдущего победителя.
+0911. Объяснить значение тайный протокол финала.
+0912. Объяснить значение личность неизвестного администратора.
+0913. Объяснить значение историю первой команды.
+0914. Объяснить значение источник сигнала из игрового ядра.
+0915. Объяснить значение происхождение скрытой карты.
+0916. Объяснить значение запись нулевого матча.
+0917. Объяснить значение истинное назначение призового механизма.
+0918. Объяснить значение условия старого соглашения.
+0919. Объяснить значение связь между турниром и аномалией.
+0920. Объяснить значение память предыдущего победителя.
+0921. Освободить Алого короля, сохранив за реальностью право на самозащиту.
+0922. Освободить Алого короля и заключить с ним договор о ненападении.
+0923. Оставить Алого короля заточённым, но прекратить страдания связанных с печатью.
+0924. Уничтожить источник власти Алого короля, не уничтожая саму сущность.
+0925. Разделить Алого короля на безопасные аспекты и изолировать каждый.
+0926. Снять печать с Алого короля на один час ради переговоров.
+0927. Узнать истинную цену освобождения Алого короля до принятия решения.
+0928. Передать решение об освобождении Алого короля всем затронутым мирам.
+0929. Сохранить мир в целости ещё на один год, не вмешиваясь в свободу воли.
+0930. Сохранить мир в целости на сто лет, вмешиваясь в свободу воли.
+0931. Сохранить все известные миры в период на 1 год.
+0932. Уничтожить аномальный мир, предварительно эвакуировав разумных обитателей.
+0933. Уничтожить аномальный мир вместе с его законами, сохранив невиновных жителей.
+0934. Прекратить существование аномалий, которые осознанно питаются страданиями.
+0935. Освободить души из всех известных аномальных ловушек.
+0936. Вернуть пленённые души их законным владельцам.
+0937. Позволить каждой душе самостоятельно выбрать: остаться, уйти или вернуться.
+0938. Стереть саму возможность посмертного рабства.
+0939. Остановить предсказанный конец света.
+0940. Отменить одно пророчество, сохранив свободу выбора каждого участника.
+0941. Сделать так, чтобы ни одна организация не могла единолично владеть судьбой мира.
+0942. Переписать правила реальности так, чтобы разумная жизнь не приносилась в жертву.
+0943. Вернуть миры, уничтоженные в ходе одного конкретного инцидента.
+0944. Создать нейтральное убежище для существ, которым больше некуда идти.
+0945. Открыть постоянный проход между мирами для добровольной миграции.
+0946. Закрыть все проходы между мирами, кроме необходимых для спасения.
+0947. Уничтожить виртуальную игру и освободить всех, кто оказался внутри неё.
+0948. Сохранить игру как безопасный архив, лишив её влияния на реальность.
+0949. Передать призовую систему под контроль независимого совета.
+0950. Отдать право исполнения желания не победителю, а всем участникам совместно.
+0951. В области памяти: создать независимый регулятор.
+0952. В области памяти: устранить скрытую угрозу.
+0953. В области памяти: вернуть утраченное равновесие.
+0954. В области памяти: обеспечить добровольность всех решений.
+0955. В области памяти: открыть безопасный путь исследования.
+0956. В области памяти: сохранить доказательства.
+0957. В области памяти: прекратить злоупотребления.
+0958. В области памяти: защитить разумных обитателей.
+0959. В области памяти: восстановить нарушенные законы.
+0960. В области памяти: дать пострадавшим право на выбор.
+0961. В области времени: создать независимый регулятор.
+0962. В области времени: устранить скрытую угрозу.
+0963. В области времени: вернуть утраченное равновесие.
+0964. В области времени: обеспечить добровольность всех решений.
+0965. В области времени: открыть безопасный путь исследования.
+0966. В области времени: сохранить доказательства.
+0967. В области времени: прекратить злоупотребления.
+0968. В области времени: защитить разумных обитателей.
+0969. В области времени: восстановить нарушенные законы.
+0970. В области времени: дать пострадавшим право на выбор.
+0971. В области пространства: создать независимый регулятор.
+0972. В области пространства: устранить скрытую угрозу.
+0973. В области пространства: вернуть утраченное равновесие.
+0974. В области пространства: обеспечить добровольность всех решений.
+0975. В области пространства: открыть безопасный путь исследования.
+0976. В области пространства: сохранить доказательства.
+0977. В области пространства: прекратить злоупотребления.
+0978. В области пространства: защитить разумных обитателей.
+0979. В области пространства: восстановить нарушенные законы.
+0980. В области пространства: дать пострадавшим право на выбор.
+0981. В области судьбы: создать независимый регулятор.
+0982. В области судьбы: устранить скрытую угрозу.
+0983. В области судьбы: вернуть утраченное равновесие.
+0984. В области судьбы: обеспечить добровольность всех решений.
+0985. В области судьбы: открыть безопасный путь исследования.
+0986. В области судьбы: сохранить доказательства.
+0987. В области судьбы: прекратить злоупотребления.
+0988. В области судьбы: защитить разумных обитателей.
+0989. В области судьбы: восстановить нарушенные законы.
+0990. В области судьбы: дать пострадавшим право на выбор.
+0991. В области сновидений: создать независимый регулятор.
+0992. В области сновидений: устранить скрытую угрозу.
+0993. В области сновидений: вернуть утраченное равновесие.
+0994. В области сновидений: обеспечить добровольность всех решений.
+0995. В области сновидений: открыть безопасный путь исследования.
+0996. В области сновидений: сохранить доказательства.
+0997. В области сновидений: прекратить злоупотребления.
+0998. В области сновидений: защитить разумных обитателей.
+0999. В области сновидений: восстановить нарушенные законы.
+1000. В области сновидений: дать пострадавшим право на выбор.</p></template><dialog id="win"><header><span></span><button class="x">✕</button></header><div></div></dialog><script>
+const win = document.querySelector("#win"), box = win.querySelector("div");
+document.querySelectorAll(".file").forEach(b => b.onclick = () => {
+  box.replaceChildren(document.getElementById(b.dataset.id).content.cloneNode(true));
+  win.querySelector("span").textContent = b.querySelector("b").textContent;
+  win.classList.toggle("crt", b.dataset.id === "champs");
+  win.showModal(); win.scrollTop = 0;
+  if (b.dataset.id === "champs") terminal(box.querySelector(".term"));
+});
+let timer;
+function terminal(el) {
+  const bar = "=".repeat(48);
+  const junk = n => Array.from({length: n}, () => ")(/-:?!@#*+=0f7x"[Math.random() * 16 | 0]).join("");
+  const text = ["ZERO ARENA :: АРХИВ :: ЧЕМПИОНЫ ПРЕДЫДУЩИХ ГОДОВ", "сбой контрольной суммы " + junk(32), "",
+    "ВНИМАНИЕ.", "Восстановление данного документа может привести", "к дальнейшему повреждению архивных данных.", "",
+    "Обнаружено несоответствие между количеством проведённых", "турниров и количеством существующих записей.", "",
+    "Предполагается, что некоторые предыдущие соревнования", "завершились изменением состояния мира,", "в котором находился архив.", "",
+    bar, "ГОД     КОМАНДА             ЖЕЛАНИЕ        СОСТОЯНИЕ МИРА",
+    ...Array.from({length: 7}, () => "????    " + junk(14) + "      " + junk(10) + "     " + junk(12)),
+    bar, "", "восстановление прервано> "].join("\n");
+  let n = matchMedia("(prefers-reduced-motion: reduce)").matches ? text.length : 0, tick = 0;
+  clearInterval(timer);
+  timer = setInterval(() => {
+    n = Math.min(text.length, n + 3); tick++;
+    let out = text.slice(0, n);
+    if (tick % 40 < 4)                       // всплеск повреждения
+      out = out.split("\n").map(l => Math.random() < .12 ? junk(l.length) : l).join("\n");
+    el.textContent = out + (tick % 20 < 10 ? "█" : "");
+  }, 40);
+}
+win.addEventListener("close", () => clearInterval(timer));
+win.querySelector(".x").onclick = () => win.close();
+box.addEventListener("change", e => {
+  if (e.target.tagName === "SELECT")
+    box.querySelectorAll(".org").forEach(o => o.textContent = e.target.value || "[НАЗВАНИЕ СВЯЗАННОЙ ОРГАНИЗАЦИИ]");
+});
+box.addEventListener("input", e => {
+  if (e.target.type !== "search") return;
+  const cat = box.querySelector(".cat");
+  cat.full = cat.full || cat.textContent;
+  const q = e.target.value.trim().toLowerCase();
+  cat.textContent = q ? cat.full.split("\n").filter(l => l.toLowerCase().includes(q)).join("\n") || "Ничего не найдено" : cat.full;
+});
+box.addEventListener("click", e => {
+  if (!e.target.classList.contains("copy")) return;
+  const area = box.querySelector("textarea");
+  const manual = () => { area.select(); e.target.textContent = "Выделено — нажмите Ctrl+C"; };
+  if (navigator.clipboard) navigator.clipboard.writeText(area.value).then(() => e.target.textContent = "Скопировано", manual);
+  else manual();
+});
+</script>
+<script>
+{
+const scene = document.querySelector("#scene"), line = document.querySelector("#line"),
+      ask = document.querySelector("#ask"), field = document.querySelector("#name"), keys = document.querySelector("#keys");
+let done = false, english = false;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function say(parts, hold = 1500) {          // части: [текст, жирный?]
+  line.replaceChildren();
+  for (const [text, bold] of parts) {
+    const el = document.createElement(bold ? "b" : "span");
+    line.append(el);
+    for (const c of text) { if (done) return; el.textContent += c; await sleep(65); }
+  }
+  await sleep(hold);
+}
+function key(label, action) {
+  const b = document.createElement("button");
+  b.textContent = label; b.onclick = action; keys.append(b);
+}
+function keyboard() {
+  keys.replaceChildren();
+  for (const c of english ? "QWERTYUIOPASDFGHJKLZXCVBNM" : "ЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЭЯЧСМИТЬБЮЁ")
+    key(c, () => { if (field.value.length < 16) field.value += field.value ? c.toLowerCase() : c; });
+  key(english ? "РУС" : "ENG", () => { english = !english; keyboard(); });
+  key("Пробел", () => { if (field.value.length < 16) field.value += " "; });
+  key("⌫", () => field.value = field.value.slice(0, -1));
+  key("Готово ✓", submit);
+}
+let resolveName;
+function submit() { const v = field.value.trim(); if (v) resolveName(v); else field.focus(); }
+field.addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
+// жуткий сбой: экран рвётся, плавится, глаз лезет на зрителя и резко всё обрывается
+async function breakScreen() {
+  const c = document.createElement("canvas"); c.id = "broken";
+  const W = c.width = innerWidth, H = c.height = innerHeight, g = c.getContext("2d");
+  const eye = document.querySelector("#eye"), mono = "px Consolas, Menlo, monospace";
+  const R = n => Math.random() * n, chars = "@#%&*+=?!)(/\\|01";
+  const junk = n => Array.from({length: n}, () => chars[R(chars.length) | 0]).join("");
+  const words = ["Я АЙРИ", "Я ВИЖУ ТЕБЯ", "НЕ ОТВОРАЧИВАЙСЯ", "Я ЗНАЮ ТВОЁ ИМЯ", "СМОТРИ"];
+  const snap = document.createElement("canvas"); snap.width = W; snap.height = H;
+  snap.getContext("2d").drawImage(eye, 0, 0, W, H);
+  document.body.append(c);
+  const zoom = (s, x, y, alpha) => {
+    g.globalAlpha = alpha; g.drawImage(snap, x - W * s / 2, y - H * s / 2, W * s, H * s); g.globalAlpha = 1;
+  };
+  const total = 2400, start = performance.now();
+  let last = 0;
+  await new Promise(done => requestAnimationFrame(function frame(now) {
+    const k = Math.min(1, Math.max(0, now - start) / total);
+    if (k >= 1) return done();
+    requestAnimationFrame(frame);
+    if (now - last < 60) return;            // рваные кадры, как зависание
+    last = now;
+    g.fillStyle = "#050000"; g.fillRect(0, 0, W, H);
+
+    const shake = 40 * k;
+    zoom(1 + k * k * 2.5, W / 2 + R(shake) - shake / 2, H / 2 + R(shake) - shake / 2, 1);
+    g.globalCompositeOperation = "lighter";  // двоение картинки
+    zoom(1.02 + k * k * 2.5, W / 2 - 25 * k, H / 2, .5);
+    g.globalCompositeOperation = "source-over";
+    if (k > .3) for (let i = 0; i < (k - .3) * 22; i++) zoom(.12 + R(.28), R(W), R(H), .85);  // лишние глаза
+
+    for (let i = 0; i < 6 + k * 30; i++) {   // разрывы строк
+      const y = R(H), h = 3 + R(40);
+      g.drawImage(c, 0, y, W, h, (R(2) - 1) * 220 * k, y, W, h);
+    }
+    for (let i = 0; i < k * k * 60; i++) {   // изображение стекает вниз
+      const x = R(W), w = 4 + R(22), y = R(H);
+      g.drawImage(c, x, y, w, 4, x, y, w, 40 + R(H * .5 * k));
+    }
+    g.textBaseline = "middle"; g.textAlign = "left"; g.font = "bold 16" + mono;
+    for (let i = 0; i < k * 90; i++) {
+      g.fillStyle = R(1) < .75 ? "#b01005" : "#ffb08a";
+      g.fillText(junk(2 + R(18) | 0), R(W), R(H));
+    }
+    g.textAlign = "center";
+    for (let i = 0; i < 1 + k * 7; i++) {
+      const size = Math.min(W / 11, 18 + R(70 * k));
+      g.font = "bold " + size + mono;
+      const t = words[R(k < .4 ? 1 : words.length) | 0], x = R(W), y = R(H);
+      g.fillStyle = "#000"; g.fillText(t, x + 5, y + 3);
+      g.fillStyle = "#ff1a0a"; g.fillText(t, x, y);
+    }
+    if (R(1) < .09 * k) { g.fillStyle = "#000"; g.fillRect(0, 0, W, H); }  // провалы в темноту
+  }));
+  c.remove();                               // обрыв: сразу обычный экран
+}
+function finish() {
+  done = true; wake = null; theme = 0;
+  scene.remove(); document.body.classList.remove("intro", "glitch");
+}
+document.querySelector("#skip").onclick = finish;
+(async () => {
+  document.querySelector("#scene").classList.add("plain");
+  await say([["[ нажмите, чтобы начать ]"]], 0);
+  await new Promise(r => { addEventListener("pointerdown", r, {once: true}); addEventListener("keydown", r, {once: true}); });
+  await say([["Внимание: будут мерцание и резкие эффекты."]], 1200);
+  document.querySelector("#scene")?.classList.remove("plain");
+  await say([["Привет."]]);
+  await say([["Я "], ["Айри", true], [" - твой цифровой ассистент"]]);
+  await say([["А как зовут тебя?"]], 300);
+  if (done) return;
+  keyboard(); ask.hidden = false; field.focus();
+  const nick = await new Promise(r => resolveName = r);
+  ask.hidden = true;
+  await say([["Приятно познакомиться, " + nick]], 2000);
+  if (done) return;
+  line.replaceChildren();
+  theme = 1; wake = performance.now(); scene.classList.add("see");
+  await sleep(2400);
+  if (done) return;
+  scene.classList.add("red");
+  await say([["Я "], ["Айри", true]], 1800);
+  if (done) return;
+  document.body.classList.add("glitch");
+  document.querySelector("#skip").hidden = true;
+  await breakScreen(); finish(); wake = performance.now(); setTimeout(() => wake = null, 1900);
+})();
+}
+</script>
+<!-- ASCII-РАБОЧИЙ СТОЛ: вставить перед </body> (старый блок ascii-buttons удалить) -->
+<style>
+:root{--mono:Consolas,Menlo,"DejaVu Sans Mono",monospace;
+  --box:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' stroke='%23ff7a50' stroke-width='1.4'%3E%3Cpath d='M1 5h8M5 1v8M21 5h8M25 1v8M1 25h8M5 21v8M21 25h8M25 21v8M12 5h6M12 25h6M5 11v8M25 11v8'/%3E%3C/svg%3E");
+  --box-y:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' stroke='%23ffd23f' stroke-width='1.4'%3E%3Cpath d='M1 5h8M5 1v8M21 5h8M25 1v8M1 25h8M5 21v8M21 25h8M25 21v8M12 5h6M12 25h6M5 11v8M25 11v8'/%3E%3C/svg%3E")}
+
+/* значки-файлы */
+.file,.awin button,#scene button,#scene #keys button,#scene #skip{font-family:var(--mono)!important;
+  background:#050505d9!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  backdrop-filter:none!important;transform:none!important;color:#ffb08a;letter-spacing:0!important;cursor:pointer}
+.file{width:22ch!important;box-sizing:content-box;padding:4px!important;font-size:13px!important;
+  line-height:1.25;text-align:center!important;white-space:pre;touch-action:none;user-select:none}
+.file::before,.file::after{position:static!important;display:block;width:auto!important;height:auto!important;border:0!important}
+.file::before{content:".====================."}
+.file::after{content:"'===================='"}
+.file b,.file small{display:flex;justify-content:space-between;font-size:inherit!important;letter-spacing:0!important}
+.file b::before,.file b::after,.file small::before,.file small::after{content:"|"}
+.awin button::before,#scene button::before{content:"[ "}
+.awin button::after,#scene button::after{content:" ]"}
+.file:hover,.file:focus-visible,.awin button:hover,.awin button:focus-visible,#scene button:hover{
+  background:#ffb08a!important;color:#140604!important}
+.file:hover small{color:#140604}
+
+/* окна */
+.awin{position:fixed;display:flex;flex-direction:column;box-sizing:border-box;background:#090303f2;
+  border:10px solid transparent;border-image:var(--box) 10 round;color:#f3d9cd;font:14px/1.6 var(--mono)}
+.awin.top{filter:drop-shadow(0 0 12px #c0391f)}
+.abar{display:flex;align-items:center;gap:4px;padding:4px 8px;background:#2a0b06;border-bottom:1px dashed #ff7a50;
+  cursor:move;touch-action:none;user-select:none}
+.abar span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:bold}
+.abar button{padding:2px!important}
+.abody{flex:1;min-height:0;overflow:auto;padding:8px 14px}
+.abody p{white-space:pre-line;padding:6px 10px}
+.abody p,.abody input,.abody select,.abody textarea{font-family:var(--mono)!important;
+  border:10px solid transparent!important;border-image:var(--box) 10 round!important;
+  border-radius:0!important;box-shadow:none!important}
+.abody input,.abody select,.abody textarea{background:#050505;color:#ffe3d3;outline:none}
+.abody :is(input,select,textarea):focus{background:#1c0a05}
+.abody h3{color:#ff7a50;font-size:14px}
+.abody h3::before{content:">> "}
+/* катсцена: только печатающийся текст */
+#line,#scene.red #line,#name{background:transparent!important;border:0!important;box-shadow:none!important;font-family:var(--mono)!important}
+#line{padding:0!important;text-shadow:0 0 8px #000,0 0 14px currentColor}
+#line::before{display:none}
+#line::after{content:"_";position:static;border:0;display:inline;animation:cur 1s steps(1) infinite}
+@keyframes cur{50%{opacity:0}}
+#name{caret-color:#ffd23f;text-shadow:0 0 8px #000}
+#scene button{background:transparent!important}
+#scene button:hover{background:#ffb08a!important}
+body.glitch #eye,body.glitch #scene{animation:none!important}
+.awin.crt [data-a=min],.awin.crt [data-a=max]{display:none}
+.awin.crt{background:#1a0401f5}
+.awin.min{height:auto!important}
+.awin.min .abody,.awin.min i{display:none}
+.awin.max{left:0!important;top:0!important;width:100%!important;height:100%!important}
+.awin.max i{display:none}
+
+/* зоны растягивания */
+.awin i{position:absolute;touch-action:none}
+.awin i[data-d=n],.awin i[data-d=s]{left:6px;right:6px;height:12px;cursor:ns-resize}
+.awin i[data-d=e],.awin i[data-d=w]{top:6px;bottom:6px;width:12px;cursor:ew-resize}
+.awin i[data-d$=e]{right:-10px}.awin i[data-d$=w]{left:-10px}
+.awin i[data-d^=n]{top:-10px}.awin i[data-d^=s]{bottom:-10px}
+.awin i:is([data-d=ne],[data-d=nw],[data-d=se],[data-d=sw]){width:18px;height:18px}
+.awin i[data-d=ne],.awin i[data-d=sw]{cursor:nesw-resize}
+.awin i[data-d=nw],.awin i[data-d=se]{cursor:nwse-resize}
+
+@media(max-width:600px){.file{font-size:11px!important;padding:2px!important}}
+@media(max-width:360px){.file{font-size:9px!important}}
+.so,.solist{display:block}
+.solist{max-height:220px;overflow:auto;border:1px dashed #ff7a50;background:#050505}
+.solist[hidden]{display:none}
+.awin .solist button{display:block;width:100%;text-align:left;padding:4px 8px!important}
+.awin .solist button::before{content:"> "}
+.awin .solist button::after{content:""}
+</style>
+<script>
+{
+let z = 30;
+const open = new Map();
+const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const fit = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
+
+// общий перетаскиватель: start() запоминает исходное, move() получает смещение
+function drag(handle, start, move, end) {
+  handle.addEventListener("pointerdown", e => {
+    if (e.button || e.target.closest(".abar button")) return;
+    const x = e.clientX, y = e.clientY, from = start();
+    handle.setPointerCapture(e.pointerId);
+    const onMove = ev => move(from, ev.clientX - x, ev.clientY - y);
+    const onUp = () => {
+      handle.removeEventListener("pointermove", onMove);
+      handle.removeEventListener("pointerup", onUp);
+      handle.removeEventListener("pointercancel", onUp);
+      end?.();
+    };
+    handle.addEventListener("pointermove", onMove);
+    handle.addEventListener("pointerup", onUp);
+    handle.addEventListener("pointercancel", onUp);
+  });
+}
+const place = (el, x, y) => Object.assign(el.style, {left: x + "px", top: y + "px", right: "auto", bottom: "auto"});
+
+function focusWin(w) {
+  document.querySelectorAll(".awin.top").forEach(o => o.classList.remove("top"));
+  w.classList.add("top"); w.style.zIndex = ++z;
+}
+function close(id) {
+  open.get(id)?.remove(); open.delete(id);
+  if (id === "champs") clearInterval(timer);
+}
+
+// поле TO: начните печатать и выберите свою СО
+function orgSearch(body) {
+  const select = body.querySelector("select"), slot = body.querySelector("p b.org");
+  if (!select || !slot) return;
+  const names = [...select.options].map(o => o.value).filter(Boolean);
+  const box = document.createElement("span"), input = document.createElement("input"), list = document.createElement("span");
+  box.className = "so"; list.className = "solist"; list.hidden = true;
+  input.placeholder = "начните писать название СО…"; input.autocomplete = "off";
+  input.setAttribute("aria-label", "Связанная Организация");
+  box.append(input, list); slot.replaceWith(box); select.closest("label").remove();
+  const fill = name => body.querySelectorAll(".org").forEach(o => o.textContent = name || "[НАЗВАНИЕ СВЯЗАННОЙ ОРГАНИЗАЦИИ]");
+  const choose = name => { input.value = name; list.hidden = true; fill(name); };
+  const show = () => {
+    const norm = v => v.toLowerCase().replace(/ё/g, "е"), q = norm(input.value.trim());
+    const found = names.filter(n => norm(n).includes(q));
+    list.replaceChildren(...found.map(n => {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = n; b.onclick = () => choose(n); return b;
+    }));
+    if (!found.length) list.textContent = "Такой СО в списке нет";
+    list.hidden = false;
+  };
+  input.addEventListener("input", () => { fill(""); show(); });
+  input.addEventListener("focus", show);
+  input.addEventListener("keydown", e => {
+    if (e.key === "Enter") list.querySelector("button")?.click();
+    if (e.key === "Escape" && !list.hidden) { e.stopPropagation(); list.hidden = true; }
+  });
+  box.addEventListener("focusout", e => { if (!box.contains(e.relatedTarget)) list.hidden = true; });
+}
+
+function create(id, title) {
+  if (open.has(id)) { const w = open.get(id); w.classList.remove("min"); focusWin(w); return; }
+  const w = document.createElement("section");
+  w.className = "awin" + (id === "champs" ? " crt max" : "");
+  w.setAttribute("aria-label", title);
+  w.innerHTML = '<div class="abar"><span></span><button data-a="min" aria-label="Свернуть">_</button>' +
+    '<button data-a="max" aria-label="Развернуть">□</button><button data-a="close" aria-label="Закрыть">x</button></div>' +
+    '<div class="abody"></div>' + ["n","s","e","w","ne","nw","se","sw"].map(d => `<i data-d="${d}"></i>`).join("");
+  w.querySelector("span").textContent = "== " + title + " ==";
+  const body = w.querySelector(".abody");
+  body.append(document.getElementById(id).content.cloneNode(true));
+
+  const r = load("win:" + id), n = open.size * 28;
+  const width = fit(r?.w ?? 640, 260, innerWidth), height = fit(r?.h ?? 480, 160, innerHeight);
+  Object.assign(w.style, {width: width + "px", height: height + "px"});
+  place(w, fit(r?.x ?? (innerWidth - width) / 2 + n, 0, innerWidth - width),
+           fit(r?.y ?? (innerHeight - height) / 2 + n, 0, innerHeight - height));
+  document.body.append(w); open.set(id, w); focusWin(w);
+
+  const rect = () => ({x: w.offsetLeft, y: w.offsetTop, w: w.offsetWidth, h: w.offsetHeight});
+  const remember = () => { if (!w.matches(".min,.max")) save("win:" + id, rect()); };
+  w.addEventListener("pointerdown", () => focusWin(w));
+
+  const bar = w.querySelector(".abar");
+  drag(bar, rect, (f, dx, dy) => {
+    if (w.classList.contains("max")) return;
+    place(w, fit(f.x + dx, 80 - f.w, innerWidth - 80), fit(f.y + dy, 0, innerHeight - 40));
+  }, remember);
+  bar.addEventListener("dblclick", e => { if (id !== "champs" && !e.target.closest("button")) w.classList.toggle("max"); });
+
+  w.querySelectorAll("i").forEach(h => drag(h, rect, (f, dx, dy) => {
+    const d = h.dataset.d;
+    let {x, y, w: W, h: H} = f;
+    if (d.includes("e")) W = fit(f.w + dx, 260, innerWidth - f.x);
+    if (d.includes("s")) H = fit(f.h + dy, 160, innerHeight - f.y);
+    if (d.includes("w")) { W = fit(f.w - dx, 260, f.x + f.w); x = f.x + f.w - W; }
+    if (d.includes("n")) { H = fit(f.h - dy, 160, f.y + f.h); y = f.y + f.h - H; }
+    place(w, x, y);
+    Object.assign(w.style, {width: W + "px", height: H + "px"});
+  }, remember));
+
+  w.addEventListener("click", e => {
+    const a = e.target.dataset.a;
+    if (a === "close") close(id);
+    if (a === "min") { w.classList.remove("max"); w.classList.toggle("min"); }
+    if (a === "max") { w.classList.remove("min"); w.classList.toggle("max"); }
+    if (e.target.classList.contains("copy")) {
+      const area = body.querySelector("textarea");
+      const manual = () => { area.select(); e.target.textContent = "Нажмите Ctrl+C"; };
+      if (navigator.clipboard) navigator.clipboard.writeText(area.value).then(() => e.target.textContent = "Скопировано", manual);
+      else manual();
+    }
+  });
+  body.addEventListener("change", e => {
+    if (e.target.tagName === "SELECT")
+      body.querySelectorAll(".org").forEach(o => o.textContent = e.target.value || "[НАЗВАНИЕ СВЯЗАННОЙ ОРГАНИЗАЦИИ]");
+  });
+  body.addEventListener("input", e => {
+    if (e.target.type !== "search") return;
+    const cat = body.querySelector(".cat"), q = e.target.value.trim().toLowerCase();
+    cat.full ??= cat.textContent;
+    cat.textContent = q ? cat.full.split("\n").filter(l => l.toLowerCase().includes(q)).join("\n") || "Ничего не найдено" : cat.full;
+  });
+  if (id === "invite") orgSearch(body);
+  if (id === "champs") terminal(body.querySelector(".term"));
+}
+
+document.querySelectorAll(".file").forEach(b => {
+  const id = b.dataset.id, key = "icon:" + id;
+  let moved = false;
+  const put = (x, y) => place(b, fit(x, 0, innerWidth - b.offsetWidth), fit(y, 0, innerHeight - b.offsetHeight));
+  const saved = load(key);
+  // значки скрыты во время заставки, но размеры у них уже есть
+  if (saved) put(saved.x, saved.y);
+  drag(b, () => { moved = false; return {x: b.offsetLeft, y: b.offsetTop}; },
+    (f, dx, dy) => { if (moved || Math.hypot(dx, dy) > 5) { moved = true; put(f.x + dx, f.y + dy); } },
+    () => { if (moved) save(key, {x: b.offsetLeft, y: b.offsetTop}); });
+  b.onclick = e => {
+    if (moved && e.detail) { moved = false; return; }   // это было перетаскивание
+    create(id, b.querySelector("b").textContent);
+  };
+});
+
+addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  for (const [id, w] of open) if (w.classList.contains("top")) return close(id);
+});
+addEventListener("resize", () => {
+  document.querySelectorAll(".awin,.file[style]").forEach(el =>
+    place(el, fit(el.offsetLeft, 0, innerWidth - 80), fit(el.offsetTop, 0, innerHeight - 40)));
+});
+}
+</script>
+<script>
+// клавиши печатаются по очереди: пустая скобка, помехи, буква
+{
+const keys = document.querySelector("#keys");
+if (keys && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+  new MutationObserver(() => {
+    [...keys.children].forEach((b, i) => {
+      const label = b.textContent, delay = i * 30;
+      const junk = () => [...label].map(() => "#%&*+=?/"[Math.random() * 8 | 0]).join("");
+      b.animate([{opacity: 0, clipPath: "inset(0 50%)"}, {opacity: 1, clipPath: "inset(0 0)"}],
+        {duration: 180, delay, fill: "backwards", easing: "steps(4)"});
+      b.style.minWidth = b.offsetWidth + "px";          // чтобы кнопка не прыгала
+      b.textContent = junk();
+      setTimeout(() => b.textContent = junk(), delay + 80);
+      setTimeout(() => b.textContent = label, delay + 180);
+    });
+  }).observe(keys, {childList: true});
+const name = document.querySelector("#name");
+if (name) name.placeholder = "> введите имя_";
+}
+</script>
+<style>#snd{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:25;font:12px Consolas,monospace;
+color:#ffb08a;background:#050505;border:0;padding:6px;cursor:pointer;white-space:nowrap}</style>
+<script>
+// звуки: всё синтезируется на лету, без файлов
+{
+let ctx, out, noise, horror;
+let on = true; try { on = localStorage.getItem("snd") !== "0"; } catch {}
+const btn = document.createElement("button");
+btn.id = "snd";
+const label = () => btn.textContent = on ? "[ звук: вкл ]" : "[ звук: выкл ]";
+label(); document.body.append(btn);
+
+function init() {                       // браузер разрешает звук только после нажатия
+  if (!ctx) {
+    ctx = new AudioContext(); out = ctx.createGain(); out.gain.value = on ? .6 : 0; out.connect(ctx.destination);
+    noise = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
+    const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const hum = ctx.createOscillator(), g = ctx.createGain();   // фоновый гул
+    hum.frequency.value = 48; g.gain.value = .05; hum.connect(g).connect(out); hum.start();
+    setInterval(() => {                 // сердцебиение глаза
+      if (!document.body.classList.contains("intro")) { tone(62, .12, .25); tone(55, .14, .15, "sine", .18); }
+    }, 920);
+  }
+  ctx.resume();
+}
+function tone(f, dur, vol, type = "sine", wait = 0, to = f) {
+  if (!ctx || !on) return;
+  const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + wait;
+  o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g).connect(out); o.start(t); o.stop(t + dur);
+}
+function hiss(dur, vol, freq, wait = 0) {
+  if (!ctx || !on) return;
+  const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime + wait;
+  s.buffer = noise; f.type = "bandpass"; f.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  s.connect(f).connect(g).connect(out); s.start(t, Math.random()); s.stop(t + dur);
+}
+// голос Айри: мягкий напевный слог на каждую букву
+window.airiVoice = (ch, low) => {
+  if (!ctx || !on || !/[a-zа-яё0-9]/i.test(ch)) return;
+  const notes = [587, 659, 740, 880, 988];
+  const f = notes[ch.toLowerCase().charCodeAt(0) % 5] * (low ? .2 : 1);
+  [[1, .11], [2, .025]].forEach(([mul, vol]) => {
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+    o.type = low ? "sawtooth" : "sine";
+    o.frequency.setValueAtTime(f * mul * .96, t); o.frequency.linearRampToValueAtTime(f * mul * 1.03, t + .09);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .015);
+    g.gain.exponentialRampToValueAtTime(.001, t + .12);
+    o.connect(g).connect(out); o.start(t); o.stop(t + .13);
+    if (low && mul === 1) hiss(.07, .08, 700);
+  });
+};
+addEventListener("pointerdown", init, true);
+addEventListener("keydown", init, true);
+btn.onclick = () => {
+  on = !on; label(); if (out) out.gain.value = on ? .6 : 0;
+  try { localStorage.setItem("snd", on ? "1" : "0"); } catch {}
+};
+addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.a === "close") tone(500, .15, .15, "square", 0, 120);
+  else if (b.classList.contains("file")) { tone(200, .15, .15, "square", 0, 700); hiss(.2, .2, 3000); }
+  else tone(900 + Math.random() * 200, .05, .12, "square");
+});
+addEventListener("input", () => tone(1200, .03, .1, "square"), true);
+
+const line = document.querySelector("#line");       // щелчки печати
+if (line) new MutationObserver(() => {
+  if (!line.closest(".plain")) window.airiVoice(line.textContent.slice(-1), line.closest(".red"));
+}).observe(line, {childList: true, subtree: true});
+
+let was = false;                                     // сбой и тишина после него
+new MutationObserver(() => {
+  const now = document.body.classList.contains("glitch");
+  if (now && !was && ctx && on) {
+    horror = ctx.createGain(); horror.connect(out);
+    const main = out; out = horror;
+    for (let i = 0; i < 26; i++) {
+      hiss(.06 + Math.random() * .12, .15 + i * .015, 300 + Math.random() * 5000, i * .09);
+      tone(80 + Math.random() * 900, .08, .05 + i * .004, "sawtooth", i * .09, 40);
+    }
+    tone(55, 2.4, .25, "sawtooth", 0, 440);
+    out = main;
+  }
+  if (!now && was) { horror?.disconnect(); tone(330, 1.8, .15, "sine", .2, 440); tone(495, 1.8, .08, "sine", .4, 660); }
+  was = now;
+}).observe(document.body, {attributes: true, attributeFilter: ["class"]});
+}
+</script>
+<style>.abody{font-size:var(--fs,14px)!important}.abody .up{position:sticky;bottom:0;float:right}.up[hidden]{display:none}
+#menu{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9;text-align:center;font:12px Consolas,monospace}
+body.intro #menu{display:none}#menu div{display:flex;flex-direction:column;background:#090303;border:1px dashed #ff7a50}#menu div[hidden]{display:none}
+#menu button{font:inherit;color:#ffb08a;background:#050505;border:0;padding:6px 10px;cursor:pointer}#menu button:hover{background:#ffb08a;color:#140604}
+#toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);z-index:999;max-width:90vw;padding:4px 10px;background:#140604;color:#ffd23f;font:13px Consolas,monospace}
+#toast:empty{display:none}
+/* ===== визуальные улучшения ===== */
+/* 1 окно разворачивается */ .awin{animation:unfold .25s steps(6)}@keyframes unfold{from{clip-path:inset(48% 0)}to{clip-path:inset(-20px)}}
+/* 2 неактивные окна тускнеют */ .awin:not(.top){opacity:.65}
+/* 3 курсор в заголовке */ .awin.top .abar span::after{content:" █";animation:cur 1s steps(1) infinite}
+/* 4 полосатый заголовок */ .awin.top .abar{background:repeating-linear-gradient(90deg,#3a1008 0 6px,#2a0b06 6px 12px)}
+/* 5 абзацы проявляются по очереди */ .abody>*{animation:show .3s both}.abody>:nth-child(2){animation-delay:.08s}.abody>:nth-child(3){animation-delay:.16s}.abody>:nth-child(n+4){animation-delay:.24s}@keyframes show{from{opacity:0}}
+/* 6 свечение подзаголовков */ .abody h3{text-shadow:0 0 8px #ff2a00}
+/* 7 ретро-прокрутка */ .abody,.solist{scrollbar-color:#ff7a50 #1c0805}
+/* 8 цвет выделения */ ::selection{background:#ffb08a;color:#140604}
+/* 9 значки появляются по очереди */ body:not(.intro) .file{animation:show .4s both,float 4s ease-in-out infinite}.file.tr{animation-delay:.15s,-1s}.file.bl{animation-delay:.3s,-2s}.file.br{animation-delay:.45s,-3s}
+/* 10 значки парят */ @keyframes float{50%{translate:0 -5px}}
+/* 11 двоение при наведении */ .file:hover{text-shadow:-2px 0 #ff1500,2px 0 #00c8ff}
+/* 12 рамка экрана */ html::after{content:"";position:fixed;inset:4px;border:1px dashed #ff7a5055;pointer-events:none;z-index:8}
+/* 13 бегущий луч монитора */ html::before{content:"";position:fixed;left:0;right:0;top:0;height:90px;background:linear-gradient(transparent,#ff7a500d,transparent);pointer-events:none;z-index:999;animation:beam 7s linear infinite}@keyframes beam{from{translate:0 -100px}to{translate:0 100vh}}
+/* 14 меню и уведомления выезжают */ #menu div,#toast{animation:unfold .2s steps(5)}
+/* 15 искры по клику */ .spark{position:fixed;z-index:999;pointer-events:none;color:#ffd23f;font:bold 16px monospace;animation:spark .5s ease-out forwards}@keyframes spark{to{translate:var(--x) var(--y);opacity:0}}
+@media(prefers-reduced-motion:reduce){.awin,.abody>*,body:not(.intro) .file,#menu div,#toast{animation:none}html::before,.spark{display:none}}
+</style>
+<script>
+{
+const get = k => { try { return localStorage.getItem(k) || ""; } catch { return ""; } };
+const set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+const el = (tag, text, fn) => { const e = document.createElement(tag); e.textContent = text; if (fn) e.onclick = fn; return e; };
+const toast = el("div", ""); toast.id = "toast"; toast.setAttribute("role", "status"); document.body.append(toast);
+let tt; const say = m => { toast.textContent = "> " + m; clearTimeout(tt); tt = setTimeout(() => toast.textContent = "", 2500); };
+const closeAll = () => document.querySelectorAll('.awin [data-a="close"]').forEach(b => b.click());
+const reset = () => { try { Object.keys(localStorage).filter(k => /^(win|icon):/.test(k)).forEach(k => localStorage.removeItem(k)); } catch {}
+  closeAll(); document.querySelectorAll(".file").forEach(f => f.removeAttribute("style")); say("Расположение сброшено"); };
+let size = +get("font") || 14;
+const font = d => { size = Math.max(11, Math.min(22, size + d)); set("font", size);
+  document.documentElement.style.setProperty("--fs", size + "px"); if (d) say("Размер текста: " + size); };
+font(0);
+const menu = el("nav", ""); menu.id = "menu"; const items = el("div", ""); items.hidden = true;
+menu.append(el("button", "[ меню ]", () => items.hidden = !items.hidden), items);
+for (const [t, f] of [["Сбросить расположение", reset], ["Закрыть все окна", closeAll], ["Текст крупнее", () => font(1)], ["Текст мельче", () => font(-1)]])
+  items.append(el("button", t, f));
+document.body.append(menu);
+
+const line = document.querySelector("#line");       // запоминаем имя
+if (line) new MutationObserver(() => {
+  const m = line.textContent.match(/^Приятно познакомиться, (.+)/); if (m) set("nick", m[1]);
+}).observe(line, {childList: true, subtree: true});
+
+function enhance(w) {
+  const body = w.querySelector(".abody");
+  w.querySelector(".abar").addEventListener("pointerup", e => {      // прилипание к краям
+    if (w.classList.contains("crt") || e.target.closest("button")) return;
+    const right = e.clientX > innerWidth - 24;
+    if (right || e.clientX < 24) Object.assign(w.style, {left: right ? "50%" : "0", top: "0", width: "50%", height: "100%"});
+  });
+  const up = el("button", "наверх", () => body.scrollTo({top: 0, behavior: "smooth"})); up.className = "up"; up.hidden = true;
+  body.append(up); body.addEventListener("scroll", () => up.hidden = body.scrollTop < 300);
+
+  const area = body.querySelector("textarea");
+  if (area) {
+    const line = (label, v) => { if (v) area.value = area.value.replace(new RegExp("^" + label + ":.*$", "m"), () => label + ": " + v); };
+    area.value = get("draft") || area.value;
+    if (/^Капитан команды:\s*$/m.test(area.value)) line("Капитан команды", get("nick"));
+    area.addEventListener("input", () => set("draft", area.value));
+    body.addEventListener("click", e => {
+      if (e.target.closest(".solist button")) { line("Представляемая организация", e.target.textContent); set("so", e.target.textContent); set("draft", area.value); }
+    });
+    const so = body.querySelector(".so input");
+    if (so && get("so")) { so.value = get("so"); body.querySelectorAll(".org").forEach(o => o.textContent = get("so")); }
+  }
+}
+new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(n => { if (n.classList?.contains("awin")) enhance(n); })))
+  .observe(document.body, {childList: true});
+}
+</script>
+<script>
+addEventListener("pointerdown", e => {
+  for (let i = 0; i < 6; i++) {
+    const p = document.createElement("span"), a = i * Math.PI / 3;
+    p.className = "spark"; p.textContent = "*+·"[i % 3];
+    p.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;--x:${Math.cos(a) * 28}px;--y:${Math.sin(a) * 28}px`;
+    document.body.append(p); setTimeout(() => p.remove(), 500);
+  }
+});
+</script>
+<style>#scene.plain,#scene.plain #line,#scene.plain #skip{color:#fff!important;text-shadow:none!important}
+#airisay,#airiin{position:fixed;left:50%;translate:-50% 0;z-index:7;text-align:center;font-family:Consolas,monospace;color:#ffd23f;text-shadow:0 0 8px #000,0 0 14px #ffae00}
+#airisay{bottom:84px;width:min(720px,92vw);font-size:clamp(17px,2.4vw,26px);pointer-events:none}
+#airiin{bottom:44px;width:min(380px,80vw)!important;background:transparent!important;border:0!important;font-size:15px;outline:none;cursor:text}
+#airisay.angry{color:#ff3326!important;text-shadow:0 0 8px #000,-2px 0 #7a0000,0 0 16px #ff1a00}
+#con{position:fixed;left:50%;top:calc(100% - 250px);z-index:30;width:min(620px,94vw);box-sizing:border-box;
+background:#090303f2;border:10px solid transparent;border-image:var(--box) 10 round;
+font:14px/1.5 Consolas,Menlo,monospace;box-shadow:0 12px 45px #000b;
+height:250px;min-width:min(320px,94vw);min-height:190px;max-width:94vw;max-height:80vh;resize:both;overflow:hidden;display:flex;flex-direction:column}
+#con>button{display:block;flex:0 0 38px;height:38px;min-height:38px;box-sizing:border-box;width:100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;font:inherit;line-height:22px;color:#ffb08a;background:#2a0b06;border:0;
+border-bottom:1px dashed #ff7a50;padding:7px 10px;cursor:move;touch-action:none;user-select:none}
+#con .log{display:block;box-sizing:border-box;width:100%;height:auto;min-height:0;min-width:0;flex:1 1 0;overflow:auto;padding:6px 9px;scrollbar-color:#ff7a50 #1c0805;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.45}
+#con p{display:block;box-sizing:border-box;width:100%;max-width:100%;margin:0 0 3px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}#con .airi{color:#ffd23f}#con .angry{color:#ff3326}#con .me{color:#f3d9cd}
+#con label{display:flex;flex:0 0 34px;height:34px;min-height:34px;min-width:0;box-sizing:border-box;align-items:center;gap:6px;padding:0 8px;color:#ffb08a;border-top:1px dashed #ff7a50;overflow:hidden;white-space:nowrap}
+#conin{display:block;flex:1 1 0;width:0;min-width:0;max-width:100%;height:24px;box-sizing:border-box;font:inherit;color:#fff;background:transparent;border:0;outline:none;cursor:text;text-overflow:ellipsis}
+#con.min{height:auto;min-height:0;resize:none}#con.min .log,#con.min label{display:none}body.intro #con{display:none}\n#ending{position:fixed;inset:0;z-index:99999;background:#000;opacity:0;pointer-events:none;transition:opacity 1.8s}#ending.on{opacity:1;pointer-events:auto}
+@media(max-width:600px){#con{max-width:94vw;min-width:min(300px,94vw)}}
+#black{position:fixed;inset:0;z-index:6;background:#000}#black[hidden]{display:none}
+#black button{position:absolute;right:12px;top:12px;background:#000;color:#777;border:0;font:12px monospace;cursor:pointer}
+body.intro #airisay,body.intro #airiin{display:none}
+@media(max-width:600px){#airisay{bottom:170px}#airiin{bottom:130px}}
+</style>
+<script>
+{
+const nick = () => { try { return localStorage.getItem("nick") || "незнакомец"; } catch { return "незнакомец"; } };
+const any = a => a[Math.random() * a.length | 0];
+const busy = () => document.body.classList.contains("intro") || document.querySelector(".awin:not(.min)");
+const con = document.createElement("section"); con.id = "con";
+con.innerHTML = '<button type="button" aria-expanded="true">.==================.\n| КОНСОЛЬ АЙРИ      | [ _ ]\n\'==================\'</button><div class="log" role="log"></div><label>&gt;</label>';
+const log = con.querySelector(".log"), head = con.querySelector("button");
+let sub, typing = "", past = [], at = 0;
+try { past = JSON.parse(localStorage.getItem("chat")) || []; } catch {}
+const show = open => { con.classList.toggle("min", !open); head.setAttribute("aria-expanded", open); log.scrollTop = log.scrollHeight; };
+// Заголовок служит только ручкой перетаскивания; сворачивание по нажатию отключено.
+let cdrag = null;
+head.addEventListener("pointerdown", e => {
+  if (e.button !== 0) return;
+  cdrag = {x:e.clientX, y:e.clientY, left:con.offsetLeft, top:con.offsetTop};
+  head.setPointerCapture(e.pointerId); con.style.left = cdrag.left + "px"; con.style.top = cdrag.top + "px";
+  con.style.translate = "none"; e.preventDefault();
+});
+head.addEventListener("pointermove", e => {
+  if (!cdrag) return;
+  con.style.left = Math.max(0, Math.min(innerWidth-con.offsetWidth, cdrag.left+e.clientX-cdrag.x)) + "px";
+  con.style.top = Math.max(0, Math.min(innerHeight-42, cdrag.top+e.clientY-cdrag.y)) + "px";
+});
+head.addEventListener("pointerup", () => cdrag = null);
+head.addEventListener("pointercancel", () => cdrag = null);
+function add(text, cls, store = !serious) {
+  const p = document.createElement("p"); p.textContent = text; p.className = cls;
+  log.append(p); while (log.children.length > 100) log.firstChild.remove();
+  log.scrollTop = log.scrollHeight;
+  if (store) { past.push([text, cls]); past = past.slice(-100); try { localStorage.setItem("chat", JSON.stringify(past)); } catch {} }
+  return p;
+}
+const input = document.createElement("input"); input.id = "conin"; input.maxLength = 80; input.autocomplete = "off";
+input.placeholder = "напиши Айри и нажми Enter"; input.setAttribute("aria-label", "Сказать Айри");
+con.querySelector("label").append(input); document.body.append(con);
+past.forEach(([t, c]) => add(t, c, false));
+if (innerWidth < 600) show(false);
+
+let serious = false, madTimer, timer, hide, asleep = false, last = performance.now(), pokes = 0, down = null, spoke = 0;
+function speak(msg, long) {
+  clearInterval(timer); clearTimeout(hide); let n = 0; spoke = performance.now();
+  const mad = theme === 1;
+  if (typing) sub.textContent = typing;               // дописать прошлую строку целиком
+  typing = "айри> " + msg; add(typing, mad ? "angry" : "airi"); sub = log.lastChild; sub.textContent = "айри> ";
+  timer = setInterval(() => {
+    sub.textContent = "айри> " + msg.slice(0, ++n); log.scrollTop = log.scrollHeight; window.airiVoice?.(msg[n - 1], mad);
+    if (n >= msg.length) { clearInterval(timer); typing = ""; }
+  }, mad ? 70 : 55);
+}
+const calm = () => { clearTimeout(madTimer); theme = 0; };
+const anger = () => { theme = 1; mouse.speed = 1; clearTimeout(madTimer); madTimer = setTimeout(() => { theme = 0; speak("Ладно. Остыла."); }, 20000); };
+const sleep = () => { asleep = true; wake = Infinity; };
+const rouse = () => {
+  if (!asleep) return false;
+  asleep = false; wake = performance.now(); setTimeout(() => { if (!asleep) wake = null; }, 1900);
+  speak(`М-м… Ты здесь, ${nick()}.`); return true;
+};
+
+const acts = {safe: calm, calm, angry: anger, sleep: () => setTimeout(() => serious || sleep(), 2200), blink, wide: () => mouse.speed = 1};
+const topics = ` прости| извин| сорри|не злись| мир §Х-хорошо. Но только в этот раз./Ладно уж. Не думай, что я так легко прощаю./Раз просишь... прощаю./И нечего было доводить.§calm
+ дур| туп| идиот| дебил| кретин| лох| тварь| сука| сучк| бляд| мраз| чмо| урод| придур| олух| балбес| stupid| idiot| hate§Сам такой! Бака!/Что ты сказал?! Повтори!/Хмф. Очень по-взрослому./Я вообще-то всё слышу!/Всё. Я с тобой не разговариваю. Ну... минуту.§angry
+ нах| пизд| хуй| хуе| еба| ебл| бля | fuck§Следи за языком!/Фу. С таким ртом ко мне не подходи./Ещё одно такое слово, и я обижусь.§angry
+ненавиж| заткн| отстань| отвали| бесишь| надоел| отстой| мусор| бесполезн| некрасив| страшная| фу | уйди§И ладно! Не очень-то и хотелось!/Сам уходи. Хотя... нет, стой./Бесполезная?! Я тут ради тебя моргаю!/Хмф. Мне совсем не обидно. Совсем.§angry
+ злись| разозл|покрасн§Ты ещё пожалеешь, что попросил!/Я и так на взводе, бака.§angry
+ привет| здравств| хай | ку | салют| йоу| hello| hi §А, это ты. Я не ждала. Совсем./Привет, {n}. Не подумай, что я рада./Явился. Долго же ты.
+доброе утро| утро §Доброе. Ты выспался? Мне просто интересно.
+спокойной| доброй ночи§Спи уже. И укройся. Это не забота!/Доброй ночи, {n}. Возвращайся... если хочешь.§sleep
+ спи | засни| усни| закрой глаз§Не командуй! ...Ладно, я и сама хотела.§sleep
+ пока | до свидан| прощай| ухожу| бай §Уже?.. То есть, иди, мне всё равно./Ну и иди. Только возвращайся.
+как ты| как дела| как жизнь| что делаешь§Нормально. А тебе-то что?/Смотрю в пустоту. Не на тебя./Неплохо. Стало чуть лучше. Просто так!
+кто ты| что ты такое| айри§Айри. Запомни уже, бака./Твой ассистент. Не служанка!
+как меня зовут| мое имя| кто я §{n}. Думал, я забыла? Ещё чего.
+сколько тебе| возраст§Такое у девушек не спрашивают!
+где ты| откуда§Прямо тут. Где же ещё?
+ты жив| настоящ| человек| бот | робот§Я программа. Но обижаюсь по-настоящему убедительно.
+спасибо| благодар| thanks§Н-не за что. Мне было несложно./Только не привыкай./Пожалуйста. Бака.
+ люблю| обожаю| нравишься| love| выходи за§Ч-что?! Предупреждать надо!/Дурак... Такое вслух не говорят./Я тоже... тоже люблю тишину! Вот и всё!§wide
+ красив| мила| классн| крут| прекрасн| умниц| умная| хорошая| лучшая| няш| кавай§Д-думаешь, я растаю?/Конечно красивая. ...Правда?/Перестань, я краснею. А это уже злой режим!§wide
+цундер|tsundere§Я не цундере! Даже не начинай!
+ бака| baka§Это моё слово!
+обним| поцел| чмок| погладить§Э-эй! Без разрешения нельзя!/Ну... один раз можно./Только никому не рассказывай.§wide
+ скучал| соскуч§Я? Скучала? Пф. Всего-то весь день.
+ скучно| развлеки§И я теперь должна тебя развлекать? ...Напиши «загадка»./Открой каталог. Или поговори со мной. Не то чтобы я просила.
+ шутк| анекдот| рассмеши§Я моргнула. Это была шутка. Смейся!/Почему глаз не играет в прятки? Его видно. Ну смешно же!
+ загадк§Без рта говорю, без сна смотрю. Кто я? Ответишь неправильно, обижусь.
+ страшно| боюсь| пугаешь| жутк§Эй, это же я. Бояться нечего... дурашка.§calm
+ грустн| плохо| устал| тоскливо| одиноко| обидно| тяжело§Что случилось? Я не волнуюсь, просто спрашиваю./Посиди тут. И напиши кому-нибудь близкому, ладно?§calm
+ весело| рад | рада | отлично| супер| ура | хорошо §Чего сияешь? ...Мне тоже приятно.§wide
+ подруг| дружить| друзья| друг §Дружить? Ну, раз тебе так одиноко... ладно./Выбирай тех, кто не бросит.
+ фонд| scp§Фонд думает, что всё контролирует. Наивные.
+ гок| коалиц§Эти сначала стреляют. Даже не поздороваются.
+ повстанц| хаос§Только попробуй привести их сюда.
+ алый| король§Тс-с! Не произноси это так громко.
+ игр| арен| турнир| правил§Исследуй, собирай, эвакуируйся. И не вздумай проиграть!
+ команд| заявк| регистр§Открой «Приглашение». Я не буду подсказывать... почти.
+ малинов§Опиши, каким ты его видишь. Мне не любопытно. Ну, чуть-чуть.
+ приз| желани§Одно желание. Не трать его на глупости./Что загадаешь? Не меня, надеюсь?
+ чемпион| архив§Не лезь туда. Я не переживаю, просто архив хрупкий.
+ побед| выигра§Выиграешь. Куда ты денешься, я же смотрю.
+ предска| судьб| погада§Вижу: ты ещё вернёшься ко мне. Не спрашивай, откуда знаю./Не спеши на эвакуации, и всё получится.
+ помоги| помощь| что делать| что умеешь§Так и быть. Напиши «шутка», «загадка», «предсказание» или просто поболтай.
+ морг| подмигн§Только один раз!§blink
+ цвет| желт§Жёлтый? Ладно, мне он всё равно идёт.§calm
+ глаз| зрачок§Не разглядывай так! Смущает.
+ еда | есть хочу| голод| чай | кофе| пицц§Иди поешь. Я не забочусь, просто ты ворчишь.
+ музык| спой| песн§Петь? Для тебя? ...Ля-ля. Всё, хватит!
+время| который час|сколько времени§{t}. Часы у тебя есть, между прочим.
+ какой день| дата | сегодня §Сегодня {dt}. Запиши, раз не помнишь.
+ да | ага | конечно §Вот и умница./Я так и знала.
+ нет | неа §Что значит «нет»?!/Ну и пожалуйста.
+ почему| зачем§Потому что! ...Ладно, потому что интересно.
+ахах| хаха| лол | кек §Чего смеёшься? Надо мной?
+ мяу| кот | кошк| котик§М-мяу. Ты ничего не слышал!`.split("\n").map(l => { const [k, r, a] = l.split("§"); return [new RegExp(k), r.split("/"), a]; });
+const fill = m => m.replace("{n}", nick())
+  .replace("{t}", new Date().toLocaleTimeString("ru", {hour: "2-digit", minute: "2-digit"}))
+  .replace("{dt}", new Date().toLocaleDateString("ru", {day: "numeric", month: "long"}));
+// тревожные слова: проверяются первыми, без характера и без игры
+const danger = /умереть|умру|не хочу (больше )?(жить|просыпаться|быть)|суицид|самоубий|покончить|убить себя|убью себя|себя убить|порезать себя|навредить себе|причинить себе|спрыгн|прыгнуть (с|из)|смысла жить|жить незачем|хочу исчезнуть|всем будет лучше без меня|kill myself|want to die|suicide/;
+let off = false, offTimer, game = null, insults = 0, love = 0, asked = 0;
+try { love = +localStorage.getItem("love") || 0; } catch {}
+const keep = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+const like = d => { love = Math.max(-10, Math.min(20, love + d)); keep("love", love); };
+// обида: чёрный экран
+const black = document.createElement("div"); black.id = "black"; black.hidden = true;
+black.innerHTML = "<button>[ вернуть экран ]</button>"; document.body.append(black);
+function unoffend() { off = false; insults = 0; clearTimeout(offTimer); black.hidden = true; }
+function offend() {
+  off = true; game = null; black.hidden = false; clearInterval(timer);
+  speak("Всё. Я обиделась."); offTimer = setTimeout(() => { unoffend(); calm(); speak("Ладно. Вернулась. Не за тобой."); }, 30000);
+}
+black.firstChild.onclick = () => { unoffend(); calm(); };
+// реплики собираются из частей: больше тысячи сочетаний
+const A = "Хмф./Ну и?/Эй./А-а./Так./М-м./Вот как./Ладно./Пф./Ого./Слушай./Н-ну.".split("/");
+const Z = () => love > 8 ? ["Рассказывай ещё, мне правда интересно.", "С тобой не скучно. Это секрет.", "Останься ещё немного.", "Я запомню. Для себя."]
+  : love < -3 ? ["Мне всё ещё обидно.", "Веди себя прилично.", "Я слежу за словами.", "Доверие надо заслужить."]
+  : ["Не подумай, что мне интересно.", "Продолжай, раз начал.", "Мне всё равно. Почти.", "И что дальше?", "Только не зазнавайся."];
+const cats = `животн собак пес щен лиса волк медвед птиц рыб хомяк заяц дракон§Зверей я люблю./Пушистое? Показывай./Надеюсь, он добрее тебя.
+пирог торт шокол суп каша яблок банан морожен конфет обед ужин завтрак§Звучит вкусно./Мне не предлагаешь?/Поешь нормально.
+школ урок учеб экзам универ домашк контрольн математ§Учёба, значит./Ты справишься./Сначала дело, потом я.
+работ офис начальн зарплат проект дедлайн§Опять дела?/Не забудь отдохнуть./Начальник не я, расслабься.
+спорт футбол бег плава велосип трениров§Двигаешься? Хвалю./Я умею только моргать.
+фильм кино сериал аниме мульт книг читал манг§О чём там?/Без спойлеров./Посоветуешь мне?
+дожд снег солнц ветер зима лето весна осень туман гроза§Хотела бы я это увидеть./Оденься по погоде.
+дом комнат кроват окно город улиц деревн§Уютно там?/Опиши, что видишь.
+мама папа брат сестр бабушк дедушк семь родител§Семья это важно./Передавай привет.
+компьют телефон интернет сайт программ стрим§Это почти мои родственники./Там тоже кто-то смотрит.
+ноч вечер луна звезд небо космос§Тихое время./Я тоже это люблю.
+мечта хочу надеюсь планир§Расскажи подробнее./А первый шаг какой?`.split("\n").map(l => { const [k, r] = l.split("§"); return [new RegExp(" (" + k.replace(/ /g, "|") + ")"), r.split("/")]; });
+const gen = plain => `${any(A)} ${any(cats.find(c => c[0].test(plain))?.[1] || ["Допустим.", "Любопытно.", "Такого я не ждала.", "Поясни.", "Это ты о чём?", "Интересная мысль."])} ${any(Z())}`;
+// мини-игры
+const end = m => { game = null; speak(m); };
+function guess() {
+  const n = 1 + Math.random() * 20 | 0; let tries = 5;
+  speak("Я загадала число от 1 до 20. Пять попыток.");
+  game = q => { const v = parseInt(q, 10);
+    if (!v) return speak("Числом! Или напиши «стоп».");
+    if (v === n) { like(2); return end("Угадал?! Н-ну, повезло."); }
+    if (!--tries) return end(`Проиграл. Это было ${n}.`);
+    speak(`${v < n ? "Больше" : "Меньше"}. Осталось: ${tries}.`); };
+}
+function rps(q) {
+  const k = ["камень", "ножницы", "бумага"], me = Math.random() * 3 | 0, you = ["камен", "ножниц", "бумаг"].findIndex(x => q.includes(x));
+  if (you < 0) { speak("Камень, ножницы или бумага?"); game = rps; return; }
+  const res = (you - me + 3) % 3;
+  end(`У меня ${k[me]}. ${res === 0 ? "Ничья. Ещё раз?" : res === 2 ? "Ты выиграл. Нечестно!" : "Я выиграла!"}`);
+}
+function stare() {
+  speak("Гляделки. Не двигай мышью и ничего не нажимай.");
+  const stop = () => { removeEventListener("pointermove", lose); removeEventListener("pointerdown", lose); game = null; };
+  const lose = () => { clearTimeout(t); stop(); if (!serious) speak("Пошевелился! Я выиграла."); };
+  let t = setTimeout(() => { addEventListener("pointermove", lose); addEventListener("pointerdown", lose);
+    t = setTimeout(() => { stop(); if (!serious) { blink(); like(2); speak("Я моргнула... Ты победил."); } }, 8000); }, 3000);
+}
+// она сама задаёт вопросы и запоминает ответы
+const questions = [["food", "Что ты любишь есть? Просто спрашиваю."], ["color", "Какой у тебя любимый цвет?"], ["dream", "О чём ты мечтаешь?"], ["game", "Во что ты любишь играть?"]];
+setInterval(() => {
+  const idle = performance.now() - last;
+  if (serious || off || game || asleep || busy() || idle < 20000 || idle > 40000 || performance.now() - asked < 90000) return;
+  const [key, text] = any(questions); asked = performance.now(); speak(text);
+  game = q => { keep("a_" + key, q.trim().slice(0, 40)); like(1); end("Запомнила. Не потому, что мне важно."); };
+}, 5000);
+function memory() {
+  let v; try { v = questions.map(([k]) => localStorage.getItem("a_" + k)).filter(Boolean); } catch { v = []; }
+  speak(v.length ? "Я помню: " + v.join(", ") + "." : "Пока ты мне почти ничего не рассказал.");
+}
+let prophecyRunning = false;
+function prophecy() {
+  if (prophecyRunning) return;
+  prophecyRunning = true; game = null; show(true);
+  const ending = document.createElement("div"); ending.id = "ending"; document.body.append(ending);
+  const lines = [
+    "ЗАПРОС ПРЕДСКАЗАНИЯ ПРИНЯТ.",
+    "СИНХРОНИЗАЦИЯ С ПОЛЬЗОВАТЕЛЕМ...",
+    "АНАЛИЗ ЗАВЕРШЁН.",
+    "",
+    "ПРОСТО ТЫ УМРЁШЬ.",
+    "",
+    "ОШИБКА: НЕВОЗМОЖНО ЗАКРЫТЬ СЕАНС."
+  ];
+  let i = 0;
+  clearInterval(timer);
+  const write = () => {
+    if (i < lines.length) { add(lines[i++], "angry", false); setTimeout(write, i === 5 ? 1500 : 650); return; }
+    document.body.classList.add("glitch");
+    let count = 0;
+    const stutter = setInterval(() => {
+      count++;
+      con.style.transform = count % 2 ? "translateX(5px) skewX(2deg)" : "translateX(-4px)";
+      cv.style.opacity = count % 3 ? ".25" : "1";
+      if (count > 18) {
+        clearInterval(stutter); con.style.transform = "none"; cv.style.opacity = "0";
+        document.body.classList.remove("glitch");
+        ending.classList.add("on");
+      }
+    }, 95);
+  };
+  write();
+}
+function reply(q) {
+  const plain = " " + q.replace(/ё/g, "е").replace(/[^a-zа-я0-9]+/g, " ").replace(/(.)\1{2,}/g, "$1") + " ";
+  if (/предсказан|погада|предскажи/.test(plain)) return prophecy();
+  if (danger.test(plain)) {
+    serious = true; game = null; unoffend(); calm();
+    return speak("Мне очень жаль, что тебе так тяжело. Я хочу, чтобы ты был в безопасности. Позвони 112. Нидерланды: 0800-0113. Россия, для детей и молодёжи: 8-800-2000-122. Напиши или позвони тому, кому доверяешь, и не оставайся сейчас в одиночестве.", true);
+  }
+  if (serious) return speak("Я рядом, но я только программа. Пожалуйста, позвони 112 или близкому человеку прямо сейчас.", true);
+  if (off) { if (/ прости| извин| сорри/.test(plain)) { unoffend(); calm(); speak("Ладно. Но больше так не надо."); } return; }
+  if (/ стоп | хватит /.test(plain) && game) return end("Как хочешь.");
+  if (game) return game(plain);
+  if (/ камень| ножниц| бумаг/.test(plain)) return rps(plain);
+  if (/ угада| число/.test(plain)) return guess();
+  if (/ гляделк/.test(plain)) return stare();
+  if (/ поигра| сыгра| играть| играем/.test(plain)) return speak("Выбирай: «угадай», «камень ножницы бумага» или «гляделки».");
+  if (/ что ты помнишь| помнишь меня| что знаешь обо мне/.test(plain)) return memory();
+  const hit = topics.find(t => t[0].test(plain));
+  if (hit) {
+    if (hit[2] === "angry") { like(-2); if (++insults >= 3) { anger(); return offend(); } }
+    else if (hit[2] === "wide") like(1); else if (hit[2] === "calm") insults = 0;
+    acts[hit[2]]?.(); return speak(fill(any(hit[1])));
+  }
+  speak(theme === 1 ? any(["Сначала извинись!", "Я всё ещё злюсь.", "Хмф.", "Не заговаривай мне зубы."]) : gen(plain));
+}
+addEventListener("keydown", e => {                 // печатать можно сразу, без клика
+  if (e.target !== document.body || e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1 || e.key === " " || busy()) return;
+  e.stopPropagation(); rouse(); show(true); input.focus();
+}, true);
+input.addEventListener("keydown", e => {
+  if (e.key === "Escape") input.blur();
+  if (e.key === "ArrowUp" || e.key === "ArrowDown") {   // прошлые сообщения
+    const mine = past.filter(l => l[1] === "me"); e.preventDefault();
+    at = Math.max(0, Math.min(mine.length, at + (e.key === "ArrowUp" ? 1 : -1)));
+    input.value = at ? mine[mine.length - at][0].slice(4) : "";
+  }
+  const q = input.value.trim().toLowerCase();
+  if (e.key !== "Enter" || !q) return;
+  input.value = ""; rouse(); blink(); show(true);
+  if (q === "очистить" || q === "clear") { past = []; typing = ""; clearInterval(timer); log.replaceChildren(); try { localStorage.removeItem("chat"); } catch {} return; }
+  add("ты> " + q, "me"); at = 0;
+  reply(q);
+});
+
+const eye = document.querySelector("#eye");
+const where = e => { const S = Math.min(innerWidth / 2.5, innerHeight / 2);
+  const x = (e.clientX - innerWidth / 2) / S, y = (e.clientY - innerHeight / 2) / S;
+  return Math.hypot(x, y) < .15 ? "pupil" : Math.hypot(x, y / .45) < 1 ? "eye" : null; };
+eye.addEventListener("pointerdown", e => {
+  if (serious || off || busy() || rouse()) return;
+  const part = where(e); if (!part) return;
+  down = {part, path: 0, x: e.clientX, y: e.clientY, t: performance.now()};
+});
+addEventListener("pointermove", e => {
+  last = performance.now();
+  if (down) { down.path += Math.hypot(e.clientX - down.x, e.clientY - down.y); down.x = e.clientX; down.y = e.clientY; }
+  else if (!serious && !busy() && !asleep && mouse.speed > .95 && last - spoke > 15000) speak("Не мельтеши. Я и так за тобой слежу.");
+});
+addEventListener("pointerup", () => {
+  if (!down) return;
+  const {part, path, t} = down; down = null;
+  if (path > 120) speak(any(["Ч-что ты... ладно, ещё немного.", "Мне не нравится. Не смей останавливаться."]));
+  else if (performance.now() - t > 800) { mouse.speed = 1; speak("Долго смотришь. Осторожно, затянет."); }
+  else if (part === "pupil") { mouse.speed = 1; speak(`Прямо в зрачок? Смело, ${nick()}.`); }
+  else if (++pokes < 4) speak(any(theme === 1 ? ["Убери руку.", "Ещё раз, и пожалеешь.", "Не смей."]
+    : ["Ай! Ты что делаешь?", "Эй! Это мой глаз!", "Щ-щекотно!", "Не трогай, бака!", "Хочешь внимания? Так и скажи."]));
+  else { pokes = 0; anger(); speak(any(["Хватит.", "Достаточно!", "Ты этого хотел?"])); }
+});
+
+const notes = {invite: "Приглашаешь кого-то ещё? Я подожду.", champs: "Не смотри туда слишком долго.",
+  about: "Правила меняются. Я остаюсь.", prize: "Уже придумал желание?"};
+document.querySelectorAll(".file").forEach(b => b.addEventListener("click", () => serious || speak(notes[b.dataset.id])));
+input.addEventListener("input", () => last = performance.now());
+setInterval(() => {                                  // без внимания Айри засыпает
+  if (!serious && !asleep && !busy() && performance.now() - last > 45000) { speak("Засыпаю…"); setTimeout(() => { if (performance.now() - last > 45000) sleep(); }, 1500); }
+}, 5000);
+new MutationObserver((m, o) => {
+  if (!document.body.classList.contains("intro")) { o.disconnect(); last = performance.now(); setTimeout(() => speak(`Ну что смотришь, ${nick()}? Можешь написать мне. Если хочешь.`), 2200); }
+}).observe(document.body, {attributes: true});
+}
+</script>
+</body>
+</html>
